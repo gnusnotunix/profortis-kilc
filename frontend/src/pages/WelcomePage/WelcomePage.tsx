@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router'
 import {
   AUTHORS,
   AUTHORS_SECTION,
@@ -17,6 +18,7 @@ import {
 import './WelcomePage.scss'
 
 export function WelcomePage() {
+  const navigate = useNavigate()
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null)
   const [showFloatingCta, setShowFloatingCta] = useState(false)
   const heroCtaRef = useRef<HTMLButtonElement | null>(null)
@@ -52,6 +54,15 @@ export function WelcomePage() {
               {HERO_CONTENT.logo}
             </span>
 
+            <div className="welcome-hero__nav">
+              <Link to="/Usergate?mode=login" className="welcome-hero__nav-link">
+                {HERO_CONTENT.loginLinkLabel}
+              </Link>
+              <Link to="/ExpertGate" className="welcome-hero__nav-link">
+                {HERO_CONTENT.expertLinkLabel}
+              </Link>
+            </div>
+
             <div className="welcome-hero__collage" aria-hidden="true">
               <div className="welcome-hero__collage-shape welcome-hero__collage-shape--left" />
               <div className="welcome-hero__collage-shape welcome-hero__collage-shape--center" />
@@ -66,6 +77,7 @@ export function WelcomePage() {
               ref={heroCtaRef}
               type="button"
               className="welcome-btn-primary welcome-hero__cta"
+              onClick={() => navigate('/Usergate')}
             >
               {HERO_CONTENT.ctaLabel}
             </button>
@@ -91,6 +103,7 @@ export function WelcomePage() {
         <button
           type="button"
           className="welcome-btn-primary welcome-floating-cta__btn"
+          onClick={() => navigate('/Usergate')}
         >
           {HERO_CONTENT.floatingCtaLabel}
         </button>
@@ -118,6 +131,7 @@ export function WelcomePage() {
                     <button
                       type="button"
                       className="welcome-btn-primary welcome-gifts__btn"
+                      onClick={() => navigate('/Usergate')}
                     >
                       {card.ctaLabel}
                     </button>
@@ -276,6 +290,9 @@ export function WelcomePage() {
           >
             {FOOTER_CONTENT.privacyLabel}
           </a>
+          <Link to="/ExpertGate" className="welcome-footer__link">
+            {FOOTER_CONTENT.expertLabel}
+          </Link>
         </div>
       </footer>
     </div>

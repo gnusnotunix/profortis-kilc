@@ -49,6 +49,8 @@ export const HERO_CONTENT = {
     'Вы узнаете больше о себе, поймёте, какие профессии вам подходят и в каких востребованных направлениях вас ждёт успех.',
   ctaLabel: 'Найти себя',
   floatingCtaLabel: 'Найти себя',
+  loginLinkLabel: 'Войти',
+  expertLinkLabel: 'Для профориентологов',
 }
 
 export const HERO_STATS: HeroStat[] = [
@@ -220,4 +222,5 @@ export const FOOTER_CONTENT = {
   copyright: '© Profortis 2026',
   privacyLabel: 'Политика конфиденциальности',
   privacyHref: '#privacy',
+  expertLabel: 'Для профориентологов',
 }

@@ -122,6 +122,30 @@
     user-select: none;
   }
 
+  &__nav {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 3;
+  }
+
+  &__nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.72);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: #ffffff;
+    }
+  }
+
   // Коллаж из 3 серых скруглённых фигур-заглушек на месте центрального арт-блока (увеличен в 1.5x)
   &__collage {
     position: relative;
