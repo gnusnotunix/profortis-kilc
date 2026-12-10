@@ -1,0 +1,235 @@
+@use '../../styles/tokens' as *;
+
+// ============================================================================
+// ОБОЛОЧКА КАБИНЕТА СТУДЕНТА (/student/*)
+// Левый сайдбар 256px на десктопе, нижнее меню на мобильных (<= 900px)
+// ============================================================================
+
+.student-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr);
+  background-color: #f7f8fa;
+  color: var(--color-text-primary);
+
+  &__loading {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--color-text-muted);
+  }
+
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    background-color: #ffffff;
+    border-right: 1px solid #e6e8ec;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  &__sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+  }
+
+  &__brand {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+    color: var(--color-text-primary);
+  }
+
+  &__role-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background-color: #fff1f0;
+    color: var(--color-accent-primary);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #4b5260;
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background-color: #f4f5f7;
+      color: var(--color-text-primary);
+    }
+
+    &.is-active {
+      background-color: #fff1f0;
+      color: var(--color-accent-primary);
+      font-weight: 600;
+    }
+  }
+
+  &__user-box {
+    padding: 14px;
+    border-radius: 12px;
+    background-color: #f7f8fa;
+    border: 1px solid #e6e8ec;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  &__user-name {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__user-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--color-text-muted);
+  }
+
+  &__minor-pill {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: #e6e8ec;
+    color: var(--color-text-primary);
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  &__logout {
+    margin-top: 6px;
+    height: 36px;
+    border: 1px solid #d8dce3;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--color-text-primary);
+    font-size: 13px;
+    font-weight: 500;
+
+    &:hover {
+      background-color: #f0f2f5;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+    padding: 28px 32px 48px;
+  }
+
+  &__mobile-header,
+  &__bottom-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .student-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+
+    &__sidebar {
+      display: none;
+    }
+
+    &__mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: #ffffff;
+      border-bottom: 1px solid #e6e8ec;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    &__mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    &__mobile-user {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    &__mobile-logout {
+      padding: 6px 10px;
+      border: 1px solid #d8dce3;
+      border-radius: 8px;
+      background-color: #ffffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    &__main {
+      padding: 16px 14px 84px;
+    }
+
+    &__bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      min-height: 62px;
+      background-color: #ffffff;
+      border-top: 1px solid #e6e8ec;
+    }
+
+    &__bottom-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      text-decoration: none;
+      color: #6b7280;
+      font-size: 10px;
+      font-weight: 500;
+
+      &.is-active {
+        color: var(--color-accent-primary);
+        font-weight: 600;
+      }
+    }
+  }
+}

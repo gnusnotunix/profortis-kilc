@@ -1,0 +1,886 @@
+@use '../../styles/tokens' as *;
+
+// ============================================================================
+// СТИЛИ СТРАНИЦЫ /welcome (Profortis)
+// Все картинки и видео временно заменены серыми фигурами-заглушками.
+// Комментарии над каждым блоком описывают его дизайн, цвета и размеры.
+// ============================================================================
+
+.welcome-page {
+  min-height: 100vh;
+  background-color: var(--color-bg-page);
+  color: var(--color-text-primary);
+  padding-bottom: 24px;
+  overflow-x: clip;
+}
+
+// ----------------------------------------------------------------------------
+// ОБЩИЕ ЭЛЕМЕНТЫ: Кнопка CTA, Секция-контейнер, Серые фигуры-заглушки
+// ----------------------------------------------------------------------------
+
+// Основная кнопка «Найти себя»
+.welcome-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-btn);
+  background-color: var(--color-accent-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--fs-btn);
+  font-weight: 500;
+  line-height: 1.55;
+  text-align: center;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    background-color: var(--color-accent-primary-active);
+    transform: translateY(0);
+  }
+}
+
+// Базовая ширина контентных секций (1357px на десктопе 1440px)
+.welcome-main {
+  width: 100%;
+}
+
+.welcome-section {
+  width: min(var(--container-max), calc(100% - var(--page-gutter) * 2));
+  margin: var(--section-gap) auto 0;
+
+  &__title {
+    font-size: var(--fs-h2);
+    font-weight: 500;
+    line-height: var(--lh-h2);
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    margin-bottom: 48px;
+    white-space: pre-line;
+  }
+}
+
+// Серые фигуры-заглушки на месте всех изображений и видео
+.welcome-placeholder {
+  background-color: var(--color-placeholder-light);
+  border: 1px solid var(--color-placeholder-border);
+  border-radius: var(--radius-card-sm);
+
+  &--dark {
+    background-color: var(--color-placeholder-dark);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 1: HERO
+// - Внешний контейнер: 1392px, скругление 40px, голубой градиент 313.56deg
+// - Верх: логотип Profortis слева + коллаж из 3 серых фигур по центру
+// - Центр: H1 (50px/45px), подзаголовок (14px/18px), кнопка CTA (260x67px)
+// - Низ: 3 белые карточки статистики (высота 102px, скругление 16px)
+// ============================================================================
+.welcome-hero {
+  width: min(var(--container-hero-max), calc(100% - var(--page-gutter) * 2));
+  margin: 12px auto 0;
+
+  &__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 806px;
+    padding: 27px 29px 28px;
+    border-radius: var(--radius-hero);
+    background: var(--gradient-hero);
+  }
+
+  &__top {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
+    min-height: 450px;
+  }
+
+  // Логотип Profortis в левом верхнем углу Hero
+  &__logo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--color-text-primary);
+    user-select: none;
+  }
+
+  &__nav {
+    position: absolute;
+    right: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 3;
+  }
+
+  &__nav-link {
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background-color: rgba(255, 255, 255, 0.72);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: #ffffff;
+    }
+  }
+
+  // Коллаж из 3 серых скруглённых фигур-заглушек на месте центрального арт-блока (увеличен в 1.5x)
+  &__collage {
+    position: relative;
+    width: 660px;
+    height: 435px;
+    margin-top: -18px;
+  }
+
+  &__collage-shape {
+    position: absolute;
+    border-radius: 36px;
+    border: 1px solid var(--color-placeholder-border);
+
+    &--left {
+      width: 263px;
+      height: 300px;
+      left: 15px;
+      top: 63px;
+      background-color: var(--color-placeholder-light);
+      transform: rotate(-10deg);
+    }
+
+    &--center {
+      width: 285px;
+      height: 323px;
+      left: 188px;
+      top: 18px;
+      background-color: var(--color-placeholder-light-alt);
+      z-index: 2;
+    }
+
+    &--right {
+      width: 263px;
+      height: 300px;
+      right: 15px;
+      top: 63px;
+      background-color: var(--color-placeholder-light);
+      transform: rotate(10deg);
+    }
+  }
+
+  &__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 872px;
+    margin-top: 24px;
+  }
+
+  &__title {
+    font-size: var(--fs-h1);
+    font-weight: 500;
+    line-height: var(--lh-h1);
+    letter-spacing: -0.025em;
+    color: var(--color-text-primary);
+    white-space: pre-line;
+  }
+
+  &__subtitle {
+    max-width: 661px;
+    margin-top: 28px;
+    font-size: var(--fs-hero-sub);
+    font-weight: 500;
+    line-height: var(--lh-hero-sub);
+    color: var(--color-text-primary);
+  }
+
+  &__cta {
+    width: 260px;
+    height: 67px;
+    margin-top: 38px;
+  }
+
+  // 3 белые карточки преимуществ в нижней части Hero
+  &__stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 19px;
+    margin-top: 54px;
+  }
+
+  &__stat-card {
+    min-height: 102px;
+    padding: 14px 19px 18px;
+    border-radius: var(--radius-card-sm);
+    background-color: var(--color-card-white);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  &__stat-title {
+    font-size: var(--fs-stat);
+    font-weight: 500;
+    line-height: var(--lh-stat);
+    color: var(--color-text-primary);
+  }
+
+  &__stat-desc {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 14px;
+    color: var(--color-text-primary);
+  }
+}
+
+// ----------------------------------------------------------------------------
+// ЛИПКАЯ КНОПКА CTA (появляется внизу экрана при прокрутке ниже Hero)
+// ----------------------------------------------------------------------------
+.welcome-floating-cta {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  z-index: 40;
+  transform: translate(-50%, 16px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+
+  &.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  &__btn {
+    width: 245px;
+    height: 56px;
+    box-shadow: 0 10px 28px rgba(61, 59, 255, 0.28);
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 2: ПОЛЕЗНЫЕ ПОДАРКИ ПОСЛЕ ТЕСТА
+// - Сетка Bento:
+//   1) Чёрная карточка (#000, h=466px, rad=41px) с кнопкой и заглушкой справа
+//   2) Ряд из 2 карточек (h=342px): серая (#efeff2) + лаймовая (#ebff0f)
+//   3) Голубая карточка (#d5ebfe, h=466px, rad=41px)
+// ============================================================================
+.welcome-gifts {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  &__card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-card-lg);
+    padding: 36px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 24px;
+
+    &--full {
+      grid-column: 1 / -1;
+    }
+
+    &--black {
+      min-height: 466px;
+      background-color: var(--color-card-black);
+      color: var(--color-text-inverse);
+    }
+
+    &--gray {
+      min-height: 342px;
+      background-color: var(--color-card-gray);
+      color: var(--color-text-primary);
+    }
+
+    &--lime {
+      min-height: 342px;
+      background-color: var(--color-card-lime);
+      color: var(--color-text-primary);
+    }
+
+    &--sky {
+      min-height: 466px;
+      background-color: var(--color-card-sky);
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 455px;
+    z-index: 1;
+  }
+
+  &__card-title {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: var(--lh-h3);
+    letter-spacing: -0.015em;
+    white-space: pre-line;
+  }
+
+  &__card-text {
+    margin-top: 20px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: var(--lh-body);
+    max-width: 373px;
+  }
+
+  &__btn {
+    width: 260px;
+    height: 67px;
+    margin-top: auto;
+  }
+
+  // Серые фигуры-заглушки для каждого из 4 подарков
+  &__media-black {
+    width: clamp(420px, 44%, 920px);
+    min-height: 380px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  &__media-portrait {
+    width: clamp(200px, 40%, 420px);
+    height: 250px;
+    flex-shrink: 0;
+    align-self: center;
+    margin-bottom: 0;
+    border-radius: var(--radius-card-sm);
+  }
+
+  &__media-bot {
+    width: clamp(220px, 42%, 440px);
+    height: 207px;
+    flex-shrink: 0;
+    align-self: center;
+    margin-bottom: 0;
+  }
+
+  &__media-consult {
+    width: clamp(500px, 50%, 1040px);
+    min-height: 390px;
+    flex-shrink: 0;
+    align-self: flex-end;
+    margin-bottom: -36px;
+    border-radius: 20px 20px 0 0;
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 3: КАК ВСЁ ПРОЙДЁТ
+// - 3 крупные карточки друг под другом (gap: 18px, rad: 41px, h: 466-485px)
+// - Цвета шагов: 1 — лаймовый (#ebff0f), 2 — голубой (#d5ebfe), 3 — серый (#efeff2)
+// - Слева: белый кружок-бейдж 37x37px, H3 (32px), описание (16px)
+// - Справа: серая фигура-заглушка 624x342px
+// ============================================================================
+.welcome-steps {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  &__card {
+    min-height: 466px;
+    padding: 39px 40px 39px 41px;
+    border-radius: var(--radius-card-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(420px, 47%);
+    align-items: center;
+    gap: 40px;
+
+    &--lime {
+      background-color: var(--color-card-lime);
+    }
+
+    &--sky {
+      background-color: var(--color-card-sky);
+    }
+
+    &--gray {
+      min-height: 485px;
+      background-color: var(--color-card-gray);
+    }
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+  }
+
+  &__badge {
+    width: 37px;
+    height: 37px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-card-white);
+    color: var(--color-text-primary);
+    font-size: var(--fs-body);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 68px;
+  }
+
+  &__title {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: var(--lh-h3);
+    max-width: 496px;
+  }
+
+  &__desc {
+    margin-top: 24px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: var(--lh-body);
+    max-width: 548px;
+  }
+
+  &__media {
+    width: 100%;
+    height: 342px;
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 4: АВТОРЫ ТЕСТА — ПРАКТИКУЮЩИЕ ПСИХОЛОГИ
+// - 4 колонки на десктопе (332px каждая, gap: 7-12px)
+// - Портреты заменены квадратными серыми заглушками (aspect-ratio: 332/335)
+// - Имя (20px), роль (16px/19px), биография (12px/17px)
+// ============================================================================
+.welcome-authors {
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__photo {
+    width: 100%;
+    aspect-ratio: 332 / 335;
+    background-color: var(--color-card-gray);
+  }
+
+  &__name {
+    margin-top: 24px;
+    font-size: var(--fs-card-title-sm);
+    font-weight: 500;
+    line-height: 31px;
+  }
+
+  &__role {
+    margin-top: 4px;
+    font-size: var(--fs-body);
+    font-weight: 500;
+    line-height: var(--lh-body);
+  }
+
+  &__bio {
+    margin-top: 24px;
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: var(--lh-caption);
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 5: ТЁМНЫЙ БАННЕР ЭКОНОМИИ ВРЕМЕНИ И ДЕНЕГ
+// - Контейнер #2d2d2d, высота 344px, скругление 41px
+// - Слева: заголовок 32px + нижняя декоративная серая заглушка 233x140px
+// - Справа: 3 карточки #464646 (высота 224px, скругление 16px, gap 10px)
+// ============================================================================
+.welcome-savings {
+  &__banner {
+    min-height: 344px;
+    padding: 48px 34px 0 51px;
+    border-radius: var(--radius-card-lg);
+    background-color: var(--color-card-dark);
+    color: var(--color-text-inverse);
+    display: grid;
+    grid-template-columns: minmax(320px, 28%) 1fr;
+    gap: 50px;
+    overflow: hidden;
+  }
+
+  &__lead {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  &__title {
+    font-size: var(--fs-h3);
+    font-weight: 500;
+    line-height: var(--lh-h3);
+  }
+
+  &__decor {
+    width: 233px;
+    height: 120px;
+    margin-left: 90px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding-bottom: 48px;
+    align-self: center;
+  }
+
+  &__card {
+    min-height: 224px;
+    padding: 18px 20px 22px;
+    border-radius: var(--radius-card-sm);
+    background-color: var(--color-card-dark-inner);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  &__card-title {
+    font-size: var(--fs-card-title-sm);
+    font-weight: 500;
+    line-height: var(--lh-card-title-sm);
+  }
+
+  &__card-desc {
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    line-height: 14px;
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 6: ЧАСТО ЗАДАВАЕМЫЕ ВОПРОСЫ (FAQ)
+// - 7 строк аккордеона на фоне #f7f7f5, скругление 16px, плавный разворот
+// ============================================================================
+.welcome-faq {
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__item {
+    border-radius: var(--radius-card-sm);
+    background-color: var(--color-faq-bg);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--color-faq-bg-hover);
+    }
+  }
+
+  &__trigger {
+    width: 100%;
+    padding: 26px 28px;
+    border: none;
+    background: transparent;
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+  }
+
+  &__question {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+
+  &__item.is-open &__icon {
+    transform: rotate(180deg);
+  }
+
+  &__answer {
+    padding: 0 28px 26px;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.55;
+    color: #222222;
+    max-width: 960px;
+  }
+}
+
+// ============================================================================
+// СЕКЦИЯ 7: ФУТЕР
+// - Высота ~91px, копирайт и ссылка на политику конфиденциальности (12px)
+// ============================================================================
+.welcome-footer {
+  width: min(var(--container-max), calc(100% - var(--page-gutter) * 2));
+  margin: 72px auto 0;
+
+  &__inner {
+    min-height: 91px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: var(--fs-caption);
+    font-weight: 400;
+    line-height: 19px;
+  }
+
+  &__link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+}
+
+// ============================================================================
+// АДАПТИВНОСТЬ (Планшеты <= 1024px, Мобильные <= 768px и <= 480px)
+// ============================================================================
+@media (max-width: $bp-tablet) {
+  .welcome-section {
+    margin-top: 84px;
+
+    &__title {
+      font-size: 38px;
+      line-height: 1.05;
+    }
+  }
+
+  .welcome-gifts {
+
+    &__card--black,
+    &__card--sky {
+      flex-direction: column;
+      min-height: auto;
+    }
+
+    &__media-black,
+    &__media-consult {
+      width: 100%;
+      min-height: 260px;
+      margin-bottom: 0;
+    }
+
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .welcome-steps__card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 24px;
+  }
+
+  .welcome-steps__badge {
+    margin-bottom: 24px;
+  }
+
+  .welcome-authors__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+
+  .welcome-savings__banner {
+    grid-template-columns: 1fr;
+    padding: 36px 28px;
+    gap: 28px;
+  }
+
+  .welcome-savings__decor {
+    display: none;
+  }
+
+  .welcome-savings__cards {
+    padding-bottom: 0;
+  }
+}
+
+@media (max-width: $bp-mobile) {
+  :root {
+    --page-gutter: 8px;
+  }
+
+  .welcome-hero {
+    margin-top: 12px;
+
+    &__card {
+      min-height: auto;
+      padding: 20px 16px 20px;
+      border-radius: 28px;
+    }
+
+    &__top {
+      min-height: 270px;
+    }
+
+    &__collage {
+      width: 330px;
+      height: 240px;
+      margin-top: 36px;
+    }
+
+    &__collage-shape {
+      border-radius: 22px;
+
+      &--left,
+      &--right {
+        width: 132px;
+        height: 156px;
+        top: 30px;
+      }
+
+      &--center {
+        width: 144px;
+        height: 168px;
+        left: 93px;
+        top: 8px;
+      }
+    }
+
+    &__title {
+      font-size: 32px;
+      line-height: 1.05;
+    }
+
+    &__cta {
+      width: 100%;
+      max-width: 320px;
+      height: 56px;
+    }
+
+    &__stats {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 32px;
+    }
+  }
+
+  .welcome-section {
+    margin-top: 64px;
+
+    &__title {
+      font-size: 30px;
+      line-height: 1.08;
+      margin-bottom: 28px;
+    }
+  }
+
+  .welcome-gifts__card,
+  .welcome-steps__card {
+    padding: 24px 20px;
+    border-radius: 28px;
+  }
+
+  .welcome-gifts__card-title,
+  .welcome-steps__title,
+  .welcome-savings__title {
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  .welcome-gifts__btn {
+    width: 100%;
+    height: 56px;
+    margin-top: 24px;
+  }
+
+  .welcome-gifts__media-portrait,
+  .welcome-gifts__media-bot {
+    display: none;
+  }
+
+  .welcome-steps__media {
+    height: 220px;
+  }
+
+  .welcome-authors__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-savings__banner {
+    border-radius: 28px;
+  }
+
+  .welcome-savings__cards {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-savings__card {
+    min-height: 140px;
+  }
+
+  .welcome-faq__trigger {
+    padding: 20px 18px;
+  }
+
+  .welcome-faq__answer {
+    padding: 0 18px 20px;
+  }
+}
+
+@media (max-width: $bp-sm) {
+  .welcome-hero__title {
+    font-size: 27px;
+  }
+
+  .welcome-footer__inner {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+  }
+}
