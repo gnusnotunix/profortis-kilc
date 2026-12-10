@@ -22,18 +22,30 @@ def _strip_phone(value):
         return value.translate(str.maketrans("", "", " -()"))
     return value
 
+def _normalize_identifier(value: str) -> str:
+    return value.lower() if "@" in value else _strip_phone(value)
+
 # normalise before saving, for a DRY-er approach
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
 Phone = Annotated[str, BeforeValidator(_strip_phone), StringConstraints(pattern=r"^\+[1-9]\d{6,14}$")]
 Timezone = Annotated[str, AfterValidator(_valid_timezone)]
 Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
+Identifier = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
+    AfterValidator(_normalize_identifier)]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Rating = Annotated[int, Field(ge=1, le=5)]
 Limit = Annotated[int, Field(ge=1, le=50)]
 
+def _sane_year(value: datetime) -> datetime:
+    if not 2000 <= value.year <= 2100:
+        raise ValueError("date is out of range")
+    return value
 
-def _age(born: date) -> int:
+Moment = Annotated[AwareDatetime, AfterValidator(_sane_year)]
+
+
+def age(born: date) -> int:
     today = date.today()
     return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
 
@@ -76,7 +88,7 @@ class GuardianIn(BaseModel):
     email: Email
 
 class ConsentIn(BaseModel):
-    type: ConsentType
+    type: Literal[ConsentType.terms, ConsentType.privacy]
     granted_by: GrantedBy
     text_version: str = Field(max_length=32)
 
@@ -88,7 +100,7 @@ class StudentRegisterIn(BaseModel):
     password: Password
     date_of_birth: date
     education_stage: EducationStage
-    grade_or_year: int = Field(ge=1)
+    grade_or_year: int = Field(ge=1, le=12)
     timezone: Timezone
     locale: Locale
     consents: list[ConsentIn] = Field(default_factory=list)
@@ -98,30 +110,28 @@ class StudentRegisterIn(BaseModel):
     def check_contacts_and_guardian(self):
         if self.email is None and self.phone is None:
             raise ValueError("email or phone is required")
-        if _age(self.date_of_birth) < 18 and self.guardian is None:
+        if not date(1900, 1, 1) <= self.date_of_birth < date.today():
+            raise ValueError("invalid date_of_birth")
+        if age(self.date_of_birth) < 18 and self.guardian is None:
             raise ValueError("guardian is required under 18")
         return self
 
-# pending
 class VerifyIn(BaseModel):
     email: Email
-    code: str
+    code: str = Field(pattern=r"^[0-9]{6}$")
 
-# pending
 class VerifyResendIn(BaseModel):
     email: Email
 
 class LoginIn(BaseModel):
-    identifier: str  
-    password: str
+    identifier: Identifier
+    password: str = Field(max_length=128)
 
-# pending
 class PasswordForgotIn(BaseModel):
-    identifier: str
+    identifier: Identifier
 
-# pending
 class PasswordResetIn(BaseModel):
-    token: str
+    token: str = Field(max_length=64)
     password: Password
 
 class UserOut(BaseModel):
@@ -159,11 +169,11 @@ class ProfessionOut(BaseModel):
 class ExpertQuery(BaseModel):
     profession: str | None = None
     language: str | None = None
-    min_years: int | None = Field(None, ge=0)
+    min_years: int | None = Field(None, ge=0, le=100)
     min_rating: float | None = Field(None, ge=0, le=5)
     q: str | None = None
-    available_from: AwareDatetime | None = None
-    available_to: AwareDatetime | None = None
+    available_from: Moment | None = None
+    available_to: Moment | None = None
     sort: Literal["rating", "experience", "soonest"] | None = None
     cursor: str | None = None
     limit: Limit = 20
@@ -194,8 +204,8 @@ class ExpertOut(BaseModel):
     rating_count: int
 
 class SlotQuery(BaseModel):
-    from_: AwareDatetime = Field(alias="from")
-    to: AwareDatetime
+    from_: Moment = Field(alias="from")
+    to: Moment
     kind: LessonKind
 
     @model_validator(mode="after")
@@ -204,7 +214,6 @@ class SlotQuery(BaseModel):
             raise ValueError("'to' must be after 'from', at most 14 days later")
         return self
 
-# pending
 class SlotOut(BaseModel):
     start_at: datetime
     end_at: datetime
@@ -215,7 +224,6 @@ class ReviewOut(BaseModel):
     created_at: datetime
     student_label: str  
 
-# pending
 class PlanOut(BaseModel):
     id: uuid.UUID
     name: str
@@ -230,7 +238,7 @@ class StudentProfileIn(BaseModel):
     full_name: Name
     display_name: DisplayName
     education_stage: EducationStage
-    grade_or_year: int = Field(ge=1)
+    grade_or_year: int = Field(ge=1, le=12)
     timezone: Timezone
     locale: Locale
 
@@ -244,14 +252,14 @@ class StudentProfileOut(BaseModel):
 
 class LessonQuery(BaseModel):
     status: LessonStatus | None = None
-    from_: AwareDatetime | None = Field(None, alias="from")
-    to: AwareDatetime | None = None
+    from_: Moment | None = Field(None, alias="from")
+    to: Moment | None = None
     cursor: str | None = None
     limit: Limit = 20
 
 class LessonIn(BaseModel):
     expert_id: uuid.UUID
-    start_at: AwareDatetime
+    start_at: Moment
     kind: LessonKind
     subscription_id: uuid.UUID | None = None
 
@@ -304,7 +312,6 @@ class CheckoutOut(BaseModel):
     checkout_url: str
     expires_at: datetime
 
-# pending
 class PaymentOut(BaseModel):
     id: uuid.UUID
     subscription_id: uuid.UUID
@@ -314,7 +321,6 @@ class PaymentOut(BaseModel):
     created_at: datetime
     paid_at: datetime | None
 
-# pending
 class MaterialOut(BaseModel):
     id: uuid.UUID
     title: str
@@ -355,6 +361,19 @@ class RecordingIn(BaseModel):
 class RecordingCreatedOut(BaseModel):
     recording_id: uuid.UUID
 
+class SliceIn(BaseModel):
+    part: int = Field(ge=0, lt=10**13)
+    index: int = Field(ge=0, lt=1000)
+
+class SliceUrlOut(BaseModel):
+    url: str
+    content_type: str
+    expires_in: int
+
+class PlaybackOut(BaseModel):
+    url: str
+    expires_in: int
+
 # pending
 class RecordingOut(BaseModel):
     id: uuid.UUID
@@ -367,25 +386,23 @@ class RecordingOut(BaseModel):
 
 # lessons
 class LessonCancelIn(BaseModel):
-    reason: str
+    reason: str = Field(max_length=1000)
 
-# pending
 class LessonCancelOut(BaseModel):
     lesson_returned: bool  
 
 class LessonRescheduleIn(BaseModel):
-    new_start_at: AwareDatetime
+    new_start_at: Moment
 
 
-# 4.5 expert
+# expert
 
-# pending
 class ExpertProfileIn(BaseModel):
     headline: str = Field(min_length=1, max_length=200)
     description: str
     education: str
     languages: list[Annotated[str, StringConstraints(min_length=2, max_length=8)]]
-    professions: list[str]  # slugs
+    professions: list[str]
 
 class ExpertProfileOut(BaseModel):
     headline: str
@@ -405,17 +422,15 @@ class AvailabilityRuleItem(BaseModel):
             raise ValueError("end_time must be after start_time")
         return self
 
-# pending
 class AvailabilityIn(BaseModel):
     rules: list[AvailabilityRuleItem]
 
-# pending
 class AvailabilityOut(BaseModel):
     rules: list[AvailabilityRuleItem]
 
 class AvailabilityExceptionIn(BaseModel):
-    start_at: AwareDatetime
-    end_at: AwareDatetime
+    start_at: Moment
+    end_at: Moment
     kind: ExceptionKind
 
     @model_validator(mode="after")
@@ -430,14 +445,12 @@ class AvailabilityExceptionOut(BaseModel):
     end_at: datetime
     kind: ExceptionKind
 
-# pending
 class ExpertStudentOut(BaseModel):
     id: uuid.UUID
     display_name: str
     education_stage: EducationStage
     grade_or_year: int
 
-# pending
 class ExpertStudentDetailOut(BaseModel):
     id: uuid.UUID
     display_name: str
@@ -480,7 +493,6 @@ class EarningsOut(BaseModel):
     total_earned_minor: int
     lessons_count: int
 
-# pending
 class EarningsLessonOut(BaseModel):
     lesson_id: uuid.UUID
     gross: Money
@@ -491,3 +503,19 @@ class EarningsLessonOut(BaseModel):
 # mock payments
 class MockResolveIn(BaseModel):
     outcome: Literal["succeeded", "failed", "cancelled"]
+
+
+class PlatformJoinOut(BaseModel):
+    mode: Literal["platform"] = "platform"
+    signaling_url: str
+    ticket: str
+    expires_in: int
+    role: Role
+    ice_transport_policy: Literal["all", "relay"]
+    ice_servers: list[dict[str, str | list[str]]]
+    credentials_expire_at: datetime | None
+    zoom_join_url: str | None
+
+class ZoomJoinOut(BaseModel):
+    mode: Literal["zoom"] = "zoom"
+    join_url: str

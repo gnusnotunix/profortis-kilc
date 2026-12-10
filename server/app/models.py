@@ -288,6 +288,9 @@ class Lesson(Base):
     room_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), default=uuid.uuid4)
     student_connected_seconds: Mapped[int] = mapped_column(Integer, default=0)
     expert_connected_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    cancelled_at: Mapped[datetime | None] = mapped_column(TZDateTime)
+    cancel_reason: Mapped[str | None] = mapped_column(Text)
+    reschedule_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[CreatedAt]
     updated_at: Mapped[UpdatedAt]
 
