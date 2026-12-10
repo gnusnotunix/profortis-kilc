@@ -160,7 +160,7 @@
 | `GET /lessons/{id}` | Содержит `can_join`, `join_opens_at`, `cancel_policy` (чтобы предупредить студента до отмены) |
 | `POST /lessons/{id}/cancel` | `reason`. В ответе — вернулся ли урок в тариф |
 | `POST /lessons/{id}/reschedule` | `new_start_at`. Те же проверки, что при брони |
-| `POST /lessons/{id}/join` | Только в окне входа вокруг времени урока (иначе 422 `outside_join_window`). Платформа: `{mode, signaling_url, ticket, ice_servers, ice_transport_policy, role}`. Zoom: `{mode: "zoom", join_url}`. Если в уроке несовершеннолетний, `ice_transport_policy` = `relay`; применять **как есть** |
+| `POST /lessons/{id}/join` | Только в окне входа вокруг времени урока (иначе 422 `outside_join_window`). Платформа: `{mode, signaling_url, ticket, expires_in, ice_servers, ice_transport_policy, role, credentials_expire_at, zoom_join_url}`. Zoom: `{mode: "zoom", join_url}`. Если в уроке несовершеннолетний, `ice_transport_policy` = `relay`; применять **как есть** |
 
 ### 4.5 Эксперт (стабильность: средняя; доступ Expert)
 

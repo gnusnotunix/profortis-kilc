@@ -1,1 +1,38 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# virtual environments
 .venv/
+venv/
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# tool caches and test output
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# local runtime files
+*.log
+*.db
+*.sqlite3
+celerybeat-schedule*
+celerybeat.pid
+dump.rdb
+
+# editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
