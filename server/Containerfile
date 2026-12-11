@@ -1,0 +1,48 @@
+# syntax=docker/dockerfile:1
+
+# ============================================================================
+# Stage 1: Builder (установка Python-зависимостей в изолированный /opt/venv)
+# ============================================================================
+FROM docker.io/library/python:3.14-alpine AS builder
+
+RUN apk add --no-cache build-base libffi-dev
+
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r /tmp/requirements.txt \
+    && pip uninstall -y pip setuptools wheel || true
+
+# ============================================================================
+# Stage 2: Minimal hardened runtime (non-root, read-only friendly, no shell tools)
+# ============================================================================
+FROM docker.io/library/python:3.14-alpine AS runtime
+
+RUN apk add --no-cache libffi libgcc ca-certificates \
+    && rm -rf /usr/local/lib/python3.14/ensurepip \
+    && addgroup -S -g 10001 appgroup \
+    && adduser -S -D -H -u 10001 -G appgroup -s /sbin/nologin appuser
+
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TMPDIR=/tmp
+
+WORKDIR /app
+
+COPY --from=builder /opt/venv /opt/venv
+COPY server/app /app/app
+COPY server/alembic /app/alembic
+COPY server/alembic.ini /app/alembic.ini
+COPY server/seed.py /app/seed.py
+
+RUN chown -R root:appgroup /app /opt/venv \
+    && chmod -R a-w /app /opt/venv
+
+USER 10001:10001
+
+EXPOSE 8000
+
+CMD ["uvicorn", "app.app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips=127.0.0.1,10.0.0.0/8,172.16.0.0/12,169.254.0.0/16", "--ws-ping-interval", "20", "--ws-ping-timeout", "20"]

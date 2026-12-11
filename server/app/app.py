@@ -19,9 +19,14 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_url],
+app.add_middleware(CORSMiddleware, allow_origins=settings.allowed_origins,
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 register_exception_handlers(app)
+
+
+@app.get("/healthz", tags=["health"])
+async def healthz():
+    return {"status": "ok"}
 app.include_router(admin.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(password.router, prefix="/api/v1")

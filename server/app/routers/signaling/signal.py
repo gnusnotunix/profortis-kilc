@@ -45,7 +45,8 @@ async def execute(stmt) -> None:
 @router.websocket("/ws/signaling")
 async def signaling(ws: WebSocket, redis: RedisDep, ticket: str = ""):
     await ws.accept()
-    if ws.headers.get("origin") != settings.frontend_url:
+    origin = (ws.headers.get("origin") or "").rstrip("/")
+    if origin not in settings.allowed_origins:
         return await ws.close(4403)
     raw = await redis.getdel(ticket_key(ticket)) if ticket else None
     if raw is None:

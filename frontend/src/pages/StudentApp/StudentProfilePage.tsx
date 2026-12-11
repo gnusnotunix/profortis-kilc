@@ -16,6 +16,7 @@ import {
   setStudentAvatar,
   useStudentAvatar,
 } from '../../utils/studentAvatar'
+import { ThemeSelector } from '../../components/ThemeSelector'
 import { EDUCATION_STAGES, LOCALES } from '../UserGate/userGateData'
 import { POPULAR_TIMEZONES, STUDENT_PROFILE_COPY } from './studentData'
 import { StudentTariffPanel } from './StudentTariffPanel'
@@ -246,6 +247,14 @@ export function StudentProfilePage() {
                   {avatarError}
                 </div>
               )}
+            </section>
+
+            <section className="profile-card">
+              <h2 className="profile-card__title">Оформление</h2>
+              <p className="profile-card__muted">
+                Выберите светлую или тёмную тему интерфейса.
+              </p>
+              <ThemeSelector />
             </section>
 
             <section className="profile-card">

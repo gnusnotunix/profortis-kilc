@@ -123,14 +123,21 @@ export function StudentLessonsPage() {
       >
         <div>
           <h1 style={{ fontSize: 28, margin: 0 }}>Мои уроки</h1>
-          <p style={{ margin: '4px 0 0', color: '#555555', fontSize: 14 }}>
+          <p style={{ margin: '4px 0 0', color: 'var(--app-text-muted)', fontSize: 14 }}>
             Вход в видеокомнату открывается за 10 минут до начала занятия.
           </p>
         </div>
         <Link
           to="/student/catalog"
-          className="welcome-btn-primary"
-          style={{ padding: '10px 18px', fontSize: 14, textDecoration: 'none' }}
+          style={{
+            padding: '10px 18px',
+            borderRadius: 10,
+            backgroundColor: 'var(--color-accent-primary)',
+            color: '#ffffff',
+            fontWeight: 600,
+            fontSize: 14,
+            textDecoration: 'none',
+          }}
         >
           Найти эксперта
         </Link>
@@ -152,9 +159,15 @@ export function StudentLessonsPage() {
               height: 36,
               padding: '0 14px',
               borderRadius: 999,
-              border: '1px solid #d8dce3',
-              backgroundColor: tab === item.key ? '#141518' : '#ffffff',
-              color: tab === item.key ? '#ffffff' : '#4b5260',
+              border: '1px solid var(--app-border-strong)',
+              backgroundColor:
+                tab === item.key
+                  ? 'var(--app-control-active-bg)'
+                  : 'var(--app-surface)',
+              color:
+                tab === item.key
+                  ? 'var(--app-control-active-text)'
+                  : 'var(--app-text-secondary)',
               fontWeight: 600,
               fontSize: 13,
               cursor: 'pointer',
@@ -171,9 +184,9 @@ export function StudentLessonsPage() {
           style={{
             padding: '10px 14px',
             borderRadius: 10,
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
+            backgroundColor: 'var(--app-danger-bg)',
+            border: '1px solid var(--app-danger-border)',
+            color: 'var(--app-danger-text)',
             fontSize: 13,
           }}
         >
@@ -182,20 +195,20 @@ export function StudentLessonsPage() {
       )}
 
       {isLoading ? (
-        <p style={{ color: '#555555' }}>Загружаем расписание...</p>
+        <p style={{ color: 'var(--app-text-muted)' }}>Загружаем расписание...</p>
       ) : filteredLessons.length === 0 ? (
         <div
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e6e8ec',
+            backgroundColor: 'var(--app-surface)',
+            border: '1px solid var(--app-border)',
             borderRadius: 16,
             padding: 28,
           }}
         >
-          <p style={{ color: '#555555', marginBottom: 12 }}>
+          <p style={{ color: 'var(--app-text-muted)', marginBottom: 12 }}>
             В этом разделе пока нет уроков.
           </p>
-          <Link to="/student/catalog" style={{ color: '#fd4b4b', fontWeight: 600 }}>
+          <Link to="/student/catalog" style={{ color: 'var(--color-accent-primary)', fontWeight: 600 }}>
             Перейти в каталог экспертов →
           </Link>
         </div>
@@ -219,8 +232,8 @@ export function StudentLessonsPage() {
               <article
                 key={lesson.id}
                 style={{
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #e6e8ec',
+                  backgroundColor: 'var(--app-surface)',
+                  border: '1px solid var(--app-border)',
                   borderRadius: 14,
                   padding: 18,
                   display: 'grid',
@@ -240,7 +253,7 @@ export function StudentLessonsPage() {
                     <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
                       {lesson.expert.display_name} · Индивидуальный урок
                     </div>
-                    <div style={{ fontSize: 14, color: '#4b5260' }}>
+                    <div style={{ fontSize: 14, color: 'var(--app-text-secondary)' }}>
                       {formatDateTimeInTz(lesson.start_at, timezone)} ({timezone})
                     </div>
                   </div>
@@ -264,7 +277,7 @@ export function StudentLessonsPage() {
                     ) : (
                       lesson.status === 'scheduled' &&
                       nowMs < opensAtMs && (
-                        <span style={{ fontSize: 12, color: '#6b7280' }}>
+                        <span style={{ fontSize: 12, color: 'var(--app-text-muted)' }}>
                           Вход откроется через {minutesLeft} мин
                         </span>
                       )
@@ -280,9 +293,9 @@ export function StudentLessonsPage() {
                         style={{
                           padding: '8px 12px',
                           borderRadius: 8,
-                          border: '1px solid #fecaca',
-                          backgroundColor: '#fef2f2',
-                          color: '#b91c1c',
+                          border: '1px solid var(--app-danger-border)',
+                          backgroundColor: 'var(--app-danger-bg)',
+                          color: 'var(--app-danger-text)',
                           fontSize: 12,
                           fontWeight: 600,
                           cursor: 'pointer',
@@ -300,8 +313,9 @@ export function StudentLessonsPage() {
                           style={{
                             padding: '8px 12px',
                             borderRadius: 8,
-                            border: '1px solid #d8dce3',
-                            backgroundColor: '#f7f8fa',
+                            border: '1px solid var(--app-border-strong)',
+                            backgroundColor: 'var(--app-surface-subtle)',
+                            color: 'var(--app-text)',
                             fontSize: 12,
                             fontWeight: 600,
                             cursor: 'pointer',
@@ -325,7 +339,9 @@ export function StudentLessonsPage() {
                         minWidth: 200,
                         padding: '8px 12px',
                         borderRadius: 8,
-                        border: '1px solid #d8dce3',
+                        border: '1px solid var(--app-border-strong)',
+                        backgroundColor: 'var(--app-surface)',
+                        color: 'var(--app-text)',
                       }}
                     />
                     <button
@@ -350,8 +366,9 @@ export function StudentLessonsPage() {
                       style={{
                         padding: '8px 12px',
                         borderRadius: 8,
-                        border: '1px solid #d8dce3',
-                        backgroundColor: '#ffffff',
+                        border: '1px solid var(--app-border-strong)',
+                        backgroundColor: 'var(--app-surface)',
+                        color: 'var(--app-text)',
                         cursor: 'pointer',
                       }}
                     >
@@ -361,7 +378,7 @@ export function StudentLessonsPage() {
                 )}
 
                 {reviewLessonId === lesson.id && (
-                  <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px solid #e6e8ec' }}>
+                  <div style={{ display: 'grid', gap: 8, paddingTop: 8, borderTop: '1px solid var(--app-border)' }}>
                     <div style={{ display: 'flex', gap: 4 }}>
                       {[1, 2, 3, 4, 5].map((star) => (
                         <button
@@ -388,7 +405,9 @@ export function StudentLessonsPage() {
                       style={{
                         padding: '8px 12px',
                         borderRadius: 8,
-                        border: '1px solid #d8dce3',
+                        border: '1px solid var(--app-border-strong)',
+                        backgroundColor: 'var(--app-surface)',
+                        color: 'var(--app-text)',
                         fontFamily: 'inherit',
                       }}
                     />
@@ -415,8 +434,9 @@ export function StudentLessonsPage() {
                         style={{
                           padding: '8px 12px',
                           borderRadius: 8,
-                          border: '1px solid #d8dce3',
-                          backgroundColor: '#ffffff',
+                          border: '1px solid var(--app-border-strong)',
+                          backgroundColor: 'var(--app-surface)',
+                          color: 'var(--app-text)',
                           cursor: 'pointer',
                         }}
                       >

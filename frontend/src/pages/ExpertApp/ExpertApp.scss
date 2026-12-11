@@ -154,24 +154,24 @@
 .expert-status-pill {
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: #f2f4f7;
-  color: #363c48;
+  background-color: var(--app-badge-bg);
+  color: var(--app-badge-text);
   font-size: 12px;
   font-weight: 600;
 
   &.is-scheduled {
-    background-color: #eef6ff;
-    color: #1d4ed8;
+    background-color: var(--app-info-bg);
+    color: var(--app-info-text);
   }
 
   &.is-completed {
-    background-color: #ecfdf3;
-    color: #166534;
+    background-color: var(--app-success-bg);
+    color: var(--app-success-text);
   }
 
   &.is-cancelled {
-    background-color: #fef2f2;
-    color: #b91c1c;
+    background-color: var(--app-danger-bg);
+    color: var(--app-danger-text);
   }
 }
 
@@ -187,20 +187,21 @@
   text-align: left;
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid #e4e7ec;
-  background-color: #ffffff;
+  border: 1px solid var(--app-border);
+  background-color: var(--app-surface);
+  color: var(--app-text);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 4px;
 
   &:hover {
-    border-color: #cfd5df;
+    border-color: var(--app-border-strong);
   }
 
   &.is-selected {
     border-color: var(--color-accent-primary);
-    background-color: #fff7f6;
+    background-color: var(--app-accent-wash);
   }
 }
 
@@ -210,17 +211,17 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #363c48;
+  color: var(--app-text-secondary);
 
   input,
   select,
   textarea {
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid #d8dce3;
-    background-color: #ffffff;
+    border: 1px solid var(--app-border-strong);
+    background-color: var(--app-surface);
     font-size: 14px;
-    color: #141518;
+    color: var(--app-text);
     font-family: inherit;
 
     &:focus {
@@ -246,17 +247,17 @@
   height: 36px;
   padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid #d8dce3;
-  background-color: #f7f8fa;
-  color: #4b5260;
+  border: 1px solid var(--app-border-strong);
+  background-color: var(--app-surface-subtle);
+  color: var(--app-text-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 
   &.is-selected {
-    background-color: #141518;
-    border-color: #141518;
-    color: #ffffff;
+    background-color: var(--app-control-active-bg);
+    border-color: var(--app-control-active-bg);
+    color: var(--app-control-active-text);
   }
 }
 
@@ -288,22 +289,22 @@
   }
 
   &--secondary {
-    background-color: #f7f8fa;
-    border-color: #d8dce3;
-    color: #141518;
+    background-color: var(--app-surface-subtle);
+    border-color: var(--app-border-strong);
+    color: var(--app-text);
 
     &:hover:not(:disabled) {
-      background-color: #eef0f4;
+      background-color: var(--app-surface-hover);
     }
   }
 
   &--danger {
-    background-color: #fef2f2;
-    border-color: #fecaca;
-    color: #b91c1c;
+    background-color: var(--app-danger-bg);
+    border-color: var(--app-danger-border);
+    color: var(--app-danger-text);
 
     &:hover:not(:disabled) {
-      background-color: #fee2e2;
+      background-color: var(--app-danger-hover);
     }
   }
 }
@@ -315,22 +316,22 @@
   font-weight: 500;
 
   &--error {
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
+    background-color: var(--app-danger-bg);
+    border: 1px solid var(--app-danger-border);
+    color: var(--app-danger-text);
   }
 
   &--success {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #166534;
+    background-color: var(--app-success-bg);
+    border: 1px solid var(--app-success-border);
+    color: var(--app-success-text);
   }
 }
 
 .expert-weekday {
   padding: 14px 16px;
   border-radius: 12px;
-  border: 1px solid #e4e7ec;
+  border: 1px solid var(--app-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -358,7 +359,9 @@
       height: 36px;
       padding: 0 10px;
       border-radius: 8px;
-      border: 1px solid #d8dce3;
+      border: 1px solid var(--app-border-strong);
+      background-color: var(--app-surface);
+      color: var(--app-text);
       font-size: 13px;
     }
   }
@@ -375,8 +378,9 @@
     border-radius: 50%;
     overflow: hidden;
     flex-shrink: 0;
-    background-color: #141518;
-    color: #ffffff;
+    background-color: var(--app-accent-soft);
+    color: var(--color-accent-primary);
+    border: 2px solid var(--app-accent-border);
     display: flex;
     align-items: center;
     justify-content: center;

@@ -5,12 +5,16 @@ from botocore.config import Config
 
 from ..config import settings
 
-ENDPOINT, _, BUCKET = settings.bucket_api.rstrip("/").rpartition("/")
+ENDPOINT, _, BUCKET = (
+    settings.bucket_api.rstrip("/").rpartition("/")
+    if settings.bucket_api
+    else ("", "", "")
+)
 CONTENT_TYPE = "video/webm"
 
 s3 = boto3.client(
     "s3",
-    endpoint_url=ENDPOINT,
+    endpoint_url=ENDPOINT or None,
     region_name="auto",
     aws_access_key_id=settings.bucket_access_key_id,
     aws_secret_access_key=settings.bucket_secret_access_key.get_secret_value(),

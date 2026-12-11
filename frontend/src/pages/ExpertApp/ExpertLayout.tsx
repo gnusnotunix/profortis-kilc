@@ -4,14 +4,11 @@ import {
   ChevronRight,
   Clock,
   FolderOpen,
-  Moon,
-  Sun,
   Users,
 } from 'lucide-react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../../context/useAuth'
 import { getUserInitials, useStudentAvatar } from '../../utils/studentAvatar'
-import { toggleTheme, useTheme } from '../../utils/theme'
 import { EXPERT_NAV_ITEMS, EXPERT_SHELL_COPY } from './expertData'
 import './ExpertLayout.scss'
 import './ExpertApp.scss'
@@ -34,7 +31,6 @@ function ExpertNavIcon({ itemKey }: { itemKey: string }) {
 export function ExpertLayout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
-  const theme = useTheme()
   const avatarUrl = useStudentAvatar(user?.id)
 
   if (isLoading) {
@@ -64,19 +60,9 @@ export function ExpertLayout() {
             <NavLink to="/welcome" className="expert-shell__brand">
               {EXPERT_SHELL_COPY.brand}
             </NavLink>
-            <div className="expert-shell__brand-actions">
-              <span className="expert-shell__role-badge">
-                {EXPERT_SHELL_COPY.roleLabel}
-              </span>
-              <button
-                type="button"
-                className="expert-shell__theme-btn"
-                aria-label="Переключить тему"
-                onClick={toggleTheme}
-              >
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-            </div>
+            <span className="expert-shell__role-badge">
+              {EXPERT_SHELL_COPY.roleLabel}
+            </span>
           </div>
 
           <nav className="expert-shell__nav" aria-label="Навигация эксперта">
@@ -140,14 +126,6 @@ export function ExpertLayout() {
           {EXPERT_SHELL_COPY.brand}
         </NavLink>
         <div className="expert-shell__mobile-actions">
-          <button
-            type="button"
-            className="expert-shell__theme-btn"
-            aria-label="Переключить тему"
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
           <NavLink
             to="/expert/profile"
             className="expert-shell__mobile-profile"

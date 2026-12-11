@@ -13,6 +13,7 @@ import {
   setStudentAvatar,
   useStudentAvatar,
 } from '../../utils/studentAvatar'
+import { ThemeSelector } from '../../components/ThemeSelector'
 import { EXPERT_LOCALES } from '../ExpertGate/expertGateData'
 
 export function ExpertProfilePage() {
@@ -169,6 +170,14 @@ export function ExpertProfilePage() {
             {avatarError}
           </div>
         )}
+      </section>
+
+      <section className="expert-card">
+        <h2 className="expert-card__title">Оформление</h2>
+        <p className="expert-card__muted">
+          Выберите светлую или тёмную тему интерфейса.
+        </p>
+        <ThemeSelector />
       </section>
 
       <section className="expert-card">
