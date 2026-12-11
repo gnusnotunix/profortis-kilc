@@ -17,9 +17,39 @@ const ExpertGatePage = lazy(() =>
     default: m.ExpertGatePage,
   })),
 )
-const DashboardStubPage = lazy(() =>
-  import('./pages/DashboardStub/DashboardStubPage').then((m) => ({
-    default: m.DashboardStubPage,
+const ExpertLayout = lazy(() =>
+  import('./pages/ExpertApp/ExpertLayout').then((m) => ({
+    default: m.ExpertLayout,
+  })),
+)
+const ExpertLessonsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertLessonsPage').then((m) => ({
+    default: m.ExpertLessonsPage,
+  })),
+)
+const ExpertSchedulePage = lazy(() =>
+  import('./pages/ExpertApp/ExpertSchedulePage').then((m) => ({
+    default: m.ExpertSchedulePage,
+  })),
+)
+const ExpertStudentsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertStudentsPage').then((m) => ({
+    default: m.ExpertStudentsPage,
+  })),
+)
+const ExpertMaterialsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertMaterialsPage').then((m) => ({
+    default: m.ExpertMaterialsPage,
+  })),
+)
+const ExpertEarningsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertEarningsPage').then((m) => ({
+    default: m.ExpertEarningsPage,
+  })),
+)
+const ExpertProfilePage = lazy(() =>
+  import('./pages/ExpertApp/ExpertProfilePage').then((m) => ({
+    default: m.ExpertProfilePage,
   })),
 )
 const StudentLayout = lazy(() =>
@@ -47,6 +77,16 @@ const StudentSectionStub = lazy(() =>
     default: m.StudentSectionStub,
   })),
 )
+const StudentProfilePage = lazy(() =>
+  import('./pages/StudentApp/StudentProfilePage').then((m) => ({
+    default: m.StudentProfilePage,
+  })),
+)
+const StudentTariffsPage = lazy(() =>
+  import('./pages/StudentApp/StudentTariffsPage').then((m) => ({
+    default: m.StudentTariffsPage,
+  })),
+)
 
 function App() {
   return (
@@ -67,8 +107,9 @@ function App() {
               <Route path="lessons" element={<StudentLessonsPreview />} />
               <Route
                 path="subscriptions"
-                element={<StudentSectionStub section="subscriptions" />}
+                element={<Navigate to="/student/profile" replace />}
               />
+              <Route path="tariffs" element={<StudentTariffsPage />} />
               <Route
                 path="materials"
                 element={<StudentSectionStub section="materials" />}
@@ -77,16 +118,18 @@ function App() {
                 path="recordings"
                 element={<StudentSectionStub section="recordings" />}
               />
-              <Route
-                path="profile"
-                element={<StudentSectionStub section="profile" />}
-              />
+              <Route path="profile" element={<StudentProfilePage />} />
             </Route>
 
-            <Route
-              path="/expert"
-              element={<DashboardStubPage expectedRole="expert" />}
-            />
+            <Route path="/expert" element={<ExpertLayout />}>
+              <Route index element={<Navigate to="lessons" replace />} />
+              <Route path="lessons" element={<ExpertLessonsPage />} />
+              <Route path="schedule" element={<ExpertSchedulePage />} />
+              <Route path="students" element={<ExpertStudentsPage />} />
+              <Route path="materials" element={<ExpertMaterialsPage />} />
+              <Route path="earnings" element={<ExpertEarningsPage />} />
+              <Route path="profile" element={<ExpertProfilePage />} />
+            </Route>
             <Route path="/" element={<Navigate to="/welcome" replace />} />
             <Route path="*" element={<Navigate to="/welcome" replace />} />
           </Routes>

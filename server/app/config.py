@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: SecretStr = SecretStr("")
     smtp_from: str = "no-reply@localhost"
+    dev_email_code: str | None = Field(default=None, pattern=r"^[0-9]{6}$")
     metered_url: str
     metered_secret_key: str
     metered_expiry_hours: int

@@ -162,6 +162,31 @@ export interface MeResponse {
   is_minor?: boolean
 }
 
+export interface StudentProfileData {
+  full_name: string
+  display_name: string
+  education_stage: EducationStage
+  grade_or_year: string
+  timezone: string
+  locale: Locale
+}
+
+export interface ExpertProfileData {
+  headline: string
+  description: string
+  education: string
+  languages: Locale[]
+  professions: Pick<ProfessionItem, 'slug' | 'title'>[]
+}
+
+export interface UpdateExpertProfileRequest {
+  headline: string
+  description: string
+  education: string
+  languages: Locale[]
+  professions: string[]
+}
+
 export interface AppConfigResponse {
   payments_mode: 'mock' | 'live'
 }
