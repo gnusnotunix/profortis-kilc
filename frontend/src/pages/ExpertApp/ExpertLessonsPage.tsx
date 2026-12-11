@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { formatApiError } from '../../api/errorMessages'
 import {
   cancelExpertLesson,
@@ -29,6 +30,7 @@ export function ExpertLessonsPage() {
   const [cancellingId, setCancellingId] = useState<string | null>(null)
   const [cancelReason, setCancelReason] = useState('')
   const [isCancelling, setIsCancelling] = useState(false)
+  const [nowMs, setNowMs] = useState(() => Date.now())
 
   const requestKey = `${filter}|${reloadNonce}`
   const isLoading = loadedKey !== requestKey
@@ -61,6 +63,19 @@ export function ExpertLessonsPage() {
       cancelled = true
     }
   }, [filter, requestKey])
+
+  useEffect(() => {
+    const pollId = window.setInterval(() => {
+      if (!document.hidden) setReloadNonce((n) => n + 1)
+    }, 10_000)
+    const tickId = window.setInterval(() => {
+      setNowMs(Date.now())
+    }, 1000)
+    return () => {
+      window.clearInterval(pollId)
+      window.clearInterval(tickId)
+    }
+  }, [])
 
   const visibleLessons =
     filter === 'cancelled'
@@ -166,6 +181,18 @@ export function ExpertLessonsPage() {
                   : lesson.status.startsWith('cancelled')
                     ? 'is-cancelled'
                     : ''
+            const opensAtMs = new Date(lesson.join_opens_at).getTime()
+            const endWindowMs = new Date(lesson.end_at).getTime() + 10 * 60_000
+            const canJoinNow =
+              lesson.can_join ||
+              ((lesson.status === 'scheduled' ||
+                lesson.status === 'in_progress') &&
+                nowMs >= opensAtMs &&
+                nowMs <= endWindowMs)
+            const minutesLeft = Math.max(
+              1,
+              Math.ceil((opensAtMs - nowMs) / 60_000),
+            )
 
             return (
               <article key={lesson.id} className="expert-row">
@@ -182,6 +209,22 @@ export function ExpertLessonsPage() {
                   <span className={`expert-status-pill ${statusClass}`}>
                     {LESSON_STATUS_LABELS[lesson.status] ?? lesson.status}
                   </span>
+
+                  {canJoinNow ? (
+                    <Link
+                      to={`/lesson/${lesson.id}`}
+                      className="expert-btn expert-btn--primary"
+                    >
+                      Войти в урок
+                    </Link>
+                  ) : (
+                    lesson.status === 'scheduled' &&
+                    nowMs < opensAtMs && (
+                      <span className="expert-card__muted">
+                        Через {minutesLeft} мин
+                      </span>
+                    )
+                  )}
 
                   {lesson.status === 'scheduled' && (
                     <button

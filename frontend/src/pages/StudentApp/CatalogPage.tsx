@@ -110,6 +110,15 @@ export function CatalogPage() {
     requestKey,
   ])
 
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setRetryNonce((n) => n + 1)
+      }
+    }, 15_000)
+    return () => window.clearInterval(id)
+  }, [])
+
   const handleLoadMore = async () => {
     if (!nextCursor || isLoadingMore) return
     abortRef.current?.abort()

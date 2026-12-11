@@ -1,9 +1,10 @@
 import asyncio
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
+from app.config import settings
 from app.db import AsyncSessionLocal, engine
-from app.models import Plan, Profession
+from app.models import ExpertProfile, ExpertStatus, Plan, Profession
 
 PROFESSIONS = [
     {
@@ -107,13 +108,23 @@ async def seed() -> None:
                     session.add(Plan(**item))
                     added_plans += 1
 
+            approved_experts = 0
+            if settings.payments_mode == "mock":
+                res = await session.execute(
+                    update(ExpertProfile)
+                    .where(ExpertProfile.status == ExpertStatus.pending)
+                    .values(status=ExpertStatus.approved)
+                )
+                approved_experts = res.rowcount or 0
+
             await session.commit()
 
             total_professions = len(list(await session.scalars(select(Profession.id))))
             total_plans = len(list(await session.scalars(select(Plan.id))))
             print(
                 f"Seeded professions: +{added_professions} (total {total_professions}), "
-                f"plans: +{added_plans} (total {total_plans})"
+                f"plans: +{added_plans} (total {total_plans}), "
+                f"approved pending experts: {approved_experts}"
             )
     finally:
         await engine.dispose()

@@ -1,6 +1,17 @@
+import {
+  BarChart3,
+  Calendar,
+  ChevronRight,
+  Clock,
+  FolderOpen,
+  Moon,
+  Sun,
+  Users,
+} from 'lucide-react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '../../context/useAuth'
 import { getUserInitials, useStudentAvatar } from '../../utils/studentAvatar'
+import { toggleTheme, useTheme } from '../../utils/theme'
 import { EXPERT_NAV_ITEMS, EXPERT_SHELL_COPY } from './expertData'
 import './ExpertLayout.scss'
 import './ExpertApp.scss'
@@ -8,95 +19,22 @@ import './ExpertApp.scss'
 function ExpertNavIcon({ itemKey }: { itemKey: string }) {
   switch (itemKey) {
     case 'lessons':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="5"
-            width="18"
-            height="16"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M8 3v4M16 3v4M3 10h18"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      )
+      return <Calendar size={18} />
     case 'schedule':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="12"
-            cy="12"
-            r="9"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M12 7v5l3 2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
+      return <Clock size={18} />
     case 'students':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="9"
-            cy="8"
-            r="3.5"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M3 19a6 6 0 0 1 12 0"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M16 11a3 3 0 1 0 0-6M21 19a5 5 0 0 0-4-4.9"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      )
+      return <Users size={18} />
     case 'materials':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-        </svg>
-      )
+      return <FolderOpen size={18} />
     default:
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 19h16M7 15V9m5 6V5m5 10v-4"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      )
+      return <BarChart3 size={18} />
   }
 }
 
 export function ExpertLayout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
+  const theme = useTheme()
   const avatarUrl = useStudentAvatar(user?.id)
 
   if (isLoading) {
@@ -126,9 +64,19 @@ export function ExpertLayout() {
             <NavLink to="/welcome" className="expert-shell__brand">
               {EXPERT_SHELL_COPY.brand}
             </NavLink>
-            <span className="expert-shell__badge">
-              {EXPERT_SHELL_COPY.portalBadge}
-            </span>
+            <div className="expert-shell__brand-actions">
+              <span className="expert-shell__role-badge">
+                {EXPERT_SHELL_COPY.roleLabel}
+              </span>
+              <button
+                type="button"
+                className="expert-shell__theme-btn"
+                aria-label="Переключить тему"
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+            </div>
           </div>
 
           <nav className="expert-shell__nav" aria-label="Навигация эксперта">
@@ -168,21 +116,7 @@ export function ExpertLayout() {
                 <span className="expert-shell__user-name">
                   {user.display_name}
                 </span>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m9 6 6 6-6 6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <ChevronRight size={14} aria-hidden="true" />
               </div>
               <span className="expert-shell__user-tz">{user.timezone}</span>
               <span className="expert-shell__role-pill">
@@ -206,6 +140,14 @@ export function ExpertLayout() {
           {EXPERT_SHELL_COPY.brand}
         </NavLink>
         <div className="expert-shell__mobile-actions">
+          <button
+            type="button"
+            className="expert-shell__theme-btn"
+            aria-label="Переключить тему"
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <NavLink
             to="/expert/profile"
             className="expert-shell__mobile-profile"

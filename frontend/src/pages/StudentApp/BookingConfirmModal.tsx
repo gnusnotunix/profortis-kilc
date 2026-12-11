@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createStudentLesson } from '../../api/catalog'
 import { getApiErrorMessage } from '../../api/errorMessages'
+import { getStudentSubscriptions } from '../../api/studentProfile'
 import { ApiError } from '../../api/types'
 import { formatDateTimeInTz, generateIdempotencyKey } from '../../utils/format'
 import { BOOKING_MODAL_COPY } from './studentData'
@@ -34,11 +35,26 @@ export function BookingConfirmModal({
     setErrorMsg(null)
     setIsSubmitting(true)
     try {
+      let activeSubId: string | undefined
+      try {
+        const subs = await getStudentSubscriptions()
+        const active = subs.items.find(
+          (s) =>
+            s.expert.id === expertId &&
+            s.status === 'active' &&
+            s.lessons_remaining > 0,
+        )
+        if (active) activeSubId = active.id
+      } catch {
+        // Если подписок нет, пробуем intro
+      }
+
       await createStudentLesson(
         {
           expert_id: expertId,
           start_at: slotStartAt,
-          kind: 'intro',
+          kind: activeSubId ? 'regular' : 'intro',
+          subscription_id: activeSubId,
         },
         idempotencyKey,
       )

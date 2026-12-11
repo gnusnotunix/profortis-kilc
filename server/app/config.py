@@ -28,5 +28,6 @@ class Settings(BaseSettings):
     turn_servers: list[dict[str, str | list[str]]]
     current_key: str
     previous_key: str
+    admin_user_password: SecretStr | None = Field(default=None, min_length=32)
 
 settings = Settings()

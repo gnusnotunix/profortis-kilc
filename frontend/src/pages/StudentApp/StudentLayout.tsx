@@ -1,4 +1,13 @@
 import { useEffect, useState } from 'react'
+import {
+  Calendar,
+  ChevronRight,
+  FolderOpen,
+  LayoutGrid,
+  Moon,
+  Sun,
+  Video,
+} from 'lucide-react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import { getStudentSubscriptions } from '../../api/studentProfile'
 import { useAuth } from '../../context/useAuth'
@@ -6,100 +15,29 @@ import {
   getUserInitials,
   SUBSCRIPTIONS_UPDATED_EVENT,
   useStudentAvatar,
-  useStudentDemoTariff,
 } from '../../utils/studentAvatar'
+import { toggleTheme, useTheme } from '../../utils/theme'
 import { STUDENT_NAV_ITEMS, STUDENT_SHELL_COPY } from './studentData'
 import './StudentLayout.scss'
 
 function NavIcon({ itemKey }: { itemKey: string }) {
   switch (itemKey) {
     case 'catalog':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
+      return <LayoutGrid size={18} />
     case 'lessons':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="5"
-            width="18"
-            height="16"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M8 3v4M16 3v4M3 10h18"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      )
+      return <Calendar size={18} />
     case 'materials':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <path
-            d="M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-        </svg>
-      )
-    case 'recordings':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="6"
-            width="14"
-            height="12"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="m17 10 4-2v8l-4-2v-4Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-      )
+      return <FolderOpen size={18} />
     default:
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <circle
-            cx="12"
-            cy="8"
-            r="4"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M5 20a7 7 0 0 1 14 0"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-        </svg>
-      )
+      return <Video size={18} />
   }
 }
 
 export function StudentLayout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
+  const theme = useTheme()
   const avatarUrl = useStudentAvatar(user?.id)
-  const demoTariff = useStudentDemoTariff(user?.id)
   const [activePlanName, setActivePlanName] = useState<string | null>(null)
 
   useEffect(() => {
@@ -145,16 +83,25 @@ export function StudentLayout() {
 
   return (
     <div className="student-shell">
-      {/* Десктопный левый сайдбар */}
       <aside className="student-shell__sidebar">
         <div className="student-shell__sidebar-top">
           <div className="student-shell__brand-row">
             <NavLink to="/welcome" className="student-shell__brand">
               {STUDENT_SHELL_COPY.brand}
             </NavLink>
-            <span className="student-shell__role-badge">
-              {STUDENT_SHELL_COPY.roleBadge}
-            </span>
+            <div className="student-shell__brand-actions">
+              <span className="student-shell__role-badge">
+                {STUDENT_SHELL_COPY.roleBadge}
+              </span>
+              <button
+                type="button"
+                className="student-shell__theme-btn"
+                aria-label="Переключить тему"
+                onClick={toggleTheme}
+              >
+                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+              </button>
+            </div>
           </div>
 
           <nav className="student-shell__nav" aria-label="Навигация студента">
@@ -194,21 +141,7 @@ export function StudentLayout() {
                 <span className="student-shell__user-name">
                   {user.display_name}
                 </span>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="m9 6 6 6-6 6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <ChevronRight size={14} aria-hidden="true" />
               </div>
 
               <div className="student-shell__user-meta">
@@ -221,11 +154,9 @@ export function StudentLayout() {
               </div>
 
               <span
-                className={`student-shell__tariff-pill ${activePlanName || demoTariff ? 'is-paid' : ''}`}
+                className={`student-shell__tariff-pill ${activePlanName ? 'is-paid' : ''}`}
               >
-                {activePlanName ??
-                  demoTariff?.priceLabel ??
-                  STUDENT_SHELL_COPY.defaultTariff}
+                {activePlanName ?? STUDENT_SHELL_COPY.defaultTariff}
               </span>
             </div>
           </NavLink>
@@ -240,12 +171,19 @@ export function StudentLayout() {
         </div>
       </aside>
 
-      {/* Мобильная верхняя шапка */}
       <header className="student-shell__mobile-header">
         <NavLink to="/welcome" className="student-shell__brand">
           {STUDENT_SHELL_COPY.brand}
         </NavLink>
         <div className="student-shell__mobile-actions">
+          <button
+            type="button"
+            className="student-shell__theme-btn"
+            aria-label="Переключить тему"
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
           <NavLink
             to="/student/profile"
             className="student-shell__mobile-profile"
@@ -271,12 +209,10 @@ export function StudentLayout() {
         </div>
       </header>
 
-      {/* Основная рабочая область */}
       <main className="student-shell__main">
         <Outlet />
       </main>
 
-      {/* Мобильное нижнее меню */}
       <nav
         className="student-shell__bottom-nav"
         aria-label="Мобильная навигация"
