@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { RouteTitleSync } from './components/RouteTitleSync'
 import { AuthProvider } from './context/AuthContext'
 
 const WelcomePage = lazy(() =>
@@ -91,6 +92,7 @@ const StudentTariffsPage = lazy(() =>
 function App() {
   return (
     <BrowserRouter>
+      <RouteTitleSync />
       <AuthProvider>
         <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-busy="true" />}>
           <Routes>
