@@ -57,7 +57,7 @@ export const USER_GATE_COPY = {
       'Если аккаунт с таким email или телефоном существует, мы отправим код восстановления.',
     identifierLabel: 'Email или телефон',
     sendCode: 'Отправить код',
-    codeLabel: 'Код из письма',
+    codeLabel: 'Код восстановления (6 цифр)',
     newPasswordLabel: 'Новый пароль',
     resetSubmit: 'Сохранить новый пароль',
     back: 'Вернуться ко входу',

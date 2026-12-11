@@ -8,6 +8,8 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipAuthRefresh?: boolean
 }
 
+let refreshInFlight: Promise<boolean> | null = null
+
 async function parseError(response: Response): Promise<ApiError> {
   try {
     const data = (await response.json()) as Partial<ApiErrorPayload>
@@ -29,30 +31,29 @@ async function parseError(response: Response): Promise<ApiError> {
   )
 }
 
-let refreshInFlight: Promise<boolean> | null = null
+export async function refreshAccessToken(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight
 
-export function refreshSession(): Promise<boolean> {
-  refreshInFlight ??= tryRefreshToken().finally(() => {
-    refreshInFlight = null
-  })
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      })
+      if (!res.ok) return false
+      const data = (await res.json()) as { access_token?: string }
+      if (!data.access_token) return false
+      setAccessToken(data.access_token)
+      return true
+    } catch {
+      return false
+    } finally {
+      refreshInFlight = null
+    }
+  })()
+
   return refreshInFlight
-}
-
-async function tryRefreshToken(): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-    })
-    if (!res.ok) return false
-    const data = (await res.json()) as { access_token?: string }
-    if (!data.access_token) return false
-    setAccessToken(data.access_token)
-    return true
-  } catch {
-    return false
-  }
 }
 
 export async function httpRequest<T>(
@@ -79,7 +80,10 @@ export async function httpRequest<T>(
       headers: requestHeaders,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err
+    }
     throw new ApiError(0, 'network_error', 'Не удалось связаться с сервером')
   }
 
@@ -91,7 +95,7 @@ export async function httpRequest<T>(
       apiError.code === 'token_expired' &&
       !skipAuthRefresh
     ) {
-      const refreshed = await refreshSession()
+      const refreshed = await refreshAccessToken()
       if (refreshed) {
         return httpRequest<T>(path, { ...options, skipAuthRefresh: true })
       }

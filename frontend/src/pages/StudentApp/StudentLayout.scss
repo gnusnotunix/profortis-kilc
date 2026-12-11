@@ -9,8 +9,8 @@
   min-height: 100dvh;
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
-  background-color: #f7f8fa;
-  color: var(--color-text-primary);
+  background-color: var(--app-bg);
+  color: var(--app-text);
 
   &__loading {
     min-height: 100dvh;
@@ -18,15 +18,16 @@
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
+    background-color: var(--app-bg);
   }
 
   &__sidebar {
     position: sticky;
     top: 0;
     height: 100dvh;
-    background-color: #ffffff;
-    border-right: 1px solid #e6e8ec;
+    background-color: var(--app-surface);
+    border-right: 1px solid var(--app-border);
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -52,13 +53,13 @@
     font-weight: 700;
     letter-spacing: -0.04em;
     text-decoration: none;
-    color: var(--color-text-primary);
+    color: var(--app-text);
   }
 
   &__role-badge {
     padding: 4px 8px;
     border-radius: 6px;
-    background-color: #fff1f0;
+    background-color: var(--app-accent-soft);
     color: var(--color-accent-primary);
     font-size: 11px;
     font-weight: 600;
@@ -78,7 +79,7 @@
     padding: 0 12px;
     border-radius: 10px;
     text-decoration: none;
-    color: #4b5260;
+    color: var(--app-text-secondary);
     font-size: 14px;
     font-weight: 500;
     transition:
@@ -86,30 +87,96 @@
       color 0.15s ease;
 
     &:hover {
-      background-color: #f4f5f7;
-      color: var(--color-text-primary);
+      background-color: var(--app-surface-hover);
+      color: var(--app-text);
     }
 
     &.is-active {
-      background-color: #fff1f0;
+      background-color: var(--app-accent-soft);
       color: var(--color-accent-primary);
       font-weight: 600;
     }
   }
 
   &__user-box {
-    padding: 14px;
-    border-radius: 12px;
-    background-color: #f7f8fa;
-    border: 1px solid #e6e8ec;
     display: flex;
     flex-direction: column;
+    gap: 8px;
+  }
+
+  &__profile-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: var(--app-surface-subtle);
+    border: 1px solid var(--app-border);
+    text-decoration: none;
+    color: var(--app-text);
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--app-surface-hover);
+      border-color: var(--app-border-strong);
+    }
+
+    &.is-active {
+      background-color: var(--app-accent-wash);
+      border-color: var(--color-accent-primary);
+    }
+  }
+
+  &__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: var(--app-accent-soft);
+    color: var(--color-accent-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__profile-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__profile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     gap: 6px;
+    color: var(--app-text);
+
+    svg {
+      flex-shrink: 0;
+      color: var(--app-text-muted);
+    }
   }
 
   &__user-name {
     font-size: 14px;
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   &__user-meta {
@@ -117,31 +184,47 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
-    color: var(--color-text-muted);
+    font-size: 11px;
+    color: var(--app-text-muted);
   }
 
   &__minor-pill {
     padding: 2px 6px;
     border-radius: 4px;
-    background-color: #e6e8ec;
-    color: var(--color-text-primary);
-    font-size: 11px;
+    background-color: var(--app-badge-bg);
+    color: var(--app-text);
+    font-size: 10px;
     font-weight: 600;
   }
 
+  &__tariff-pill {
+    align-self: flex-start;
+    margin-top: 2px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background-color: var(--app-badge-bg);
+    color: var(--app-badge-text);
+    font-size: 11px;
+    font-weight: 600;
+
+    &.is-paid {
+      background-color: var(--app-success-bg);
+      color: var(--app-success-text);
+    }
+  }
+
   &__logout {
-    margin-top: 6px;
     height: 36px;
-    border: 1px solid #d8dce3;
+    border: 1px solid var(--app-border-strong);
     border-radius: 8px;
-    background-color: #ffffff;
-    color: var(--color-text-primary);
+    background-color: var(--app-surface);
+    color: var(--app-text);
     font-size: 13px;
     font-weight: 500;
+    cursor: pointer;
 
     &:hover {
-      background-color: #f0f2f5;
+      background-color: var(--app-surface-hover);
     }
   }
 
@@ -170,8 +253,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background-color: #ffffff;
-      border-bottom: 1px solid #e6e8ec;
+      background-color: var(--app-surface);
+      border-bottom: 1px solid var(--app-border);
       position: sticky;
       top: 0;
       z-index: 30;
@@ -183,6 +266,34 @@
       gap: 10px;
     }
 
+    &__mobile-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--app-text);
+    }
+
+    &__mobile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: var(--app-accent-soft);
+      color: var(--color-accent-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
     &__mobile-user {
       font-size: 13px;
       font-weight: 600;
@@ -190,9 +301,10 @@
 
     &__mobile-logout {
       padding: 6px 10px;
-      border: 1px solid #d8dce3;
+      border: 1px solid var(--app-border-strong);
       border-radius: 8px;
-      background-color: #ffffff;
+      background-color: var(--app-surface);
+      color: var(--app-text);
       font-size: 12px;
       font-weight: 500;
     }
@@ -203,15 +315,15 @@
 
     &__bottom-nav {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 40;
       min-height: 62px;
-      background-color: #ffffff;
-      border-top: 1px solid #e6e8ec;
+      background-color: var(--app-surface);
+      border-top: 1px solid var(--app-border);
     }
 
     &__bottom-link {
@@ -222,7 +334,7 @@
       gap: 3px;
       min-height: 44px;
       text-decoration: none;
-      color: #6b7280;
+      color: var(--app-text-muted);
       font-size: 10px;
       font-weight: 500;
 

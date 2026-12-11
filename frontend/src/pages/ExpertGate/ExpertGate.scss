@@ -319,13 +319,21 @@
   &__eye-btn {
     position: absolute;
     right: 8px;
-    padding: 4px 8px;
+    width: 32px;
+    height: 32px;
     border: none;
-    border-radius: 6px;
-    background-color: #f0f2f5;
-    color: #141518;
-    font-size: 12px;
-    font-weight: 600;
+    border-radius: 8px;
+    background: transparent;
+    color: #5b6270;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.06);
+      color: #141518;
+    }
   }
 
   &__pwd-rules {

@@ -1,18 +1,8 @@
-import { httpRequest } from './httpClient'
-import {
-  mockForgotPassword,
-  mockGetMe,
-  mockGetProfessions,
-  mockLogin,
-  mockLogout,
-  mockRegisterExpert,
-  mockRegisterStudent,
-  mockResendVerify,
-  mockResetPassword,
-  mockVerifyEmail,
-} from './mockAuth'
+import { httpRequest, refreshAccessToken } from './httpClient'
 import { clearAccessToken, setAccessToken } from './tokenStore'
 import type {
+  AppConfigResponse,
+  CursorListResponse,
   ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
@@ -22,10 +12,12 @@ import type {
   RegisterStudentRequest,
   ResendVerifyRequest,
   ResetPasswordRequest,
+  UserOut,
   VerifyEmailRequest,
 } from './types'
 
-export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true'
+export const IS_MOCK_API =
+  import.meta.env.DEV && import.meta.env.VITE_USE_MOCK_API === 'true'
 
 export function normalizeEmail(email: string): string | undefined {
   const cleaned = email.trim().toLowerCase()
@@ -55,35 +47,56 @@ export function calculateAgeFromDob(dob: string): number | null {
 
 export async function registerStudent(
   payload: RegisterStudentRequest,
-): Promise<{ status: string }> {
-  if (IS_MOCK_API) return mockRegisterStudent(payload)
-  return httpRequest('/auth/register/student', { method: 'POST', body: payload })
+): Promise<UserOut> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockRegisterStudent(payload)
+  }
+  return httpRequest<UserOut>('/auth/register/student', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
-// provisional: в API-SCHEMAS.md v1 публичной регистрации экспертов нет, эндпоинт может измениться
 export async function registerExpert(
   payload: RegisterExpertRequest,
-): Promise<{ status: string }> {
-  if (IS_MOCK_API) return mockRegisterExpert(payload)
-  return httpRequest('/auth/register/expert', { method: 'POST', body: payload })
+): Promise<UserOut> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockRegisterExpert(payload)
+  }
+  return httpRequest<UserOut>('/auth/register/expert', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
-export async function verifyEmail(
-  payload: VerifyEmailRequest,
-): Promise<{ status: string }> {
-  if (IS_MOCK_API) return mockVerifyEmail(payload)
-  return httpRequest('/auth/verify', { method: 'POST', body: payload })
+export async function verifyEmail(payload: VerifyEmailRequest): Promise<void> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockVerifyEmail(payload)
+  }
+  await httpRequest<void>('/auth/verify', { method: 'POST', body: payload })
 }
 
 export async function resendVerificationCode(
   payload: ResendVerifyRequest,
-): Promise<{ sent: boolean }> {
-  if (IS_MOCK_API) return mockResendVerify(payload)
-  return httpRequest('/auth/verify/resend', { method: 'POST', body: payload })
+): Promise<void> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockResendVerify(payload)
+  }
+  await httpRequest<void>('/auth/verify/resend', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function login(payload: LoginRequest): Promise<LoginResponse> {
-  if (IS_MOCK_API) return mockLogin(payload)
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockLogin(payload)
+  }
   const res = await httpRequest<LoginResponse>('/auth/login', {
     method: 'POST',
     body: payload,
@@ -92,8 +105,16 @@ export async function login(payload: LoginRequest): Promise<LoginResponse> {
   return res
 }
 
+export async function refreshSession(): Promise<boolean> {
+  if (import.meta.env.DEV && IS_MOCK_API) return false
+  return refreshAccessToken()
+}
+
 export async function logout(): Promise<void> {
-  if (IS_MOCK_API) return mockLogout()
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockLogout()
+  }
   try {
     await httpRequest<void>('/auth/logout', { method: 'POST' })
   } finally {
@@ -103,27 +124,51 @@ export async function logout(): Promise<void> {
 
 export async function forgotPassword(
   payload: ForgotPasswordRequest,
-): Promise<{ ok: boolean }> {
-  if (IS_MOCK_API) return mockForgotPassword(payload)
-  return httpRequest('/auth/password/forgot', { method: 'POST', body: payload })
+): Promise<void> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockForgotPassword(payload)
+  }
+  await httpRequest<void>('/auth/password/forgot', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function resetPassword(
   payload: ResetPasswordRequest,
-): Promise<{ ok: boolean }> {
-  if (IS_MOCK_API) return mockResetPassword(payload)
-  return httpRequest('/auth/password/reset', { method: 'POST', body: payload })
+): Promise<void> {
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockResetPassword(payload)
+  }
+  await httpRequest<void>('/auth/password/reset', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function getMe(): Promise<MeResponse> {
-  if (IS_MOCK_API) return mockGetMe()
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockGetMe()
+  }
   return httpRequest<MeResponse>('/me', { method: 'GET' })
 }
 
+export async function getAppConfig(): Promise<AppConfigResponse> {
+  if (import.meta.env.DEV && IS_MOCK_API) return { payments_mode: 'mock' }
+  return httpRequest<AppConfigResponse>('/config', { method: 'GET' })
+}
+
 export async function getProfessions(): Promise<ProfessionItem[]> {
-  if (IS_MOCK_API) return mockGetProfessions()
-  const res = await httpRequest<{ items: ProfessionItem[] }>('/professions', {
-    method: 'GET',
-  })
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockAuth')
+    return m.mockGetProfessions()
+  }
+  const res = await httpRequest<CursorListResponse<ProfessionItem>>(
+    '/professions',
+    { method: 'GET' },
+  )
   return res.items
 }

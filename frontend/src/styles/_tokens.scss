@@ -88,4 +88,69 @@ $bp-sm: 480px; // Малые экраны смартфонов
   --radius-card-sm: 16px; // Скругление мини-карточек, фото авторов, медиа-блоков, фактов
   --radius-btn: 10px; // Скругление кнопок «Найти себя»
   --radius-pill: 999px; // Круглые бейджи номеров шагов (1, 2, 3)
+
+  // --------------------------------------------------------------------------
+  // ТЕМА КАБИНЕТОВ (/student/* и /expert/*) — LIGHT
+  // --------------------------------------------------------------------------
+  color-scheme: light;
+  --app-bg: #f7f8fa;
+  --app-surface: #ffffff;
+  --app-surface-subtle: #f7f8fa;
+  --app-surface-hover: #f0f2f5;
+  --app-border: #e6e8ec;
+  --app-border-strong: #d8dce3;
+  --app-text: #141518;
+  --app-text-secondary: #4b5260;
+  --app-text-muted: #5b6270;
+  --app-accent-soft: #fff1f0;
+  --app-accent-wash: #fff5f4;
+  --app-accent-border: #ffd9d6;
+  --app-badge-bg: #eceef2;
+  --app-badge-text: #4b5260;
+  --app-success-bg: #ecfdf3;
+  --app-success-border: #bbf7d0;
+  --app-success-text: #166534;
+  --app-info-bg: #eef6ff;
+  --app-info-text: #1d4ed8;
+  --app-warning-bg: #fff8eb;
+  --app-warning-border: #fde68a;
+  --app-warning-text: #92400e;
+  --app-danger-bg: #fef2f2;
+  --app-danger-hover: #fee2e2;
+  --app-danger-border: #fecaca;
+  --app-danger-text: #b91c1c;
+  --app-control-active-bg: #141518;
+  --app-control-active-text: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --app-bg: #0f1115;
+  --app-surface: #171a21;
+  --app-surface-subtle: #1e222b;
+  --app-surface-hover: #252a35;
+  --app-border: #262a34;
+  --app-border-strong: #323744;
+  --app-text: #f3f4f6;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
+  --app-accent-soft: rgba(253, 75, 75, 0.16);
+  --app-accent-wash: rgba(253, 75, 75, 0.1);
+  --app-accent-border: rgba(253, 75, 75, 0.35);
+  --app-badge-bg: #262a34;
+  --app-badge-text: #cbd5e1;
+  --app-success-bg: rgba(22, 163, 74, 0.16);
+  --app-success-border: rgba(74, 222, 128, 0.3);
+  --app-success-text: #4ade80;
+  --app-info-bg: rgba(59, 130, 246, 0.16);
+  --app-info-text: #93c5fd;
+  --app-warning-bg: rgba(245, 158, 11, 0.14);
+  --app-warning-border: rgba(245, 158, 11, 0.35);
+  --app-warning-text: #fcd34d;
+  --app-danger-bg: rgba(239, 68, 68, 0.16);
+  --app-danger-hover: rgba(239, 68, 68, 0.24);
+  --app-danger-border: rgba(239, 68, 68, 0.35);
+  --app-danger-text: #fca5a5;
+  --app-control-active-bg: #f3f4f6;
+  --app-control-active-text: #141518;
 }

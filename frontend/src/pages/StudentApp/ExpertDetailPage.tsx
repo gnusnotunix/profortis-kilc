@@ -10,7 +10,7 @@ import type {
   ExpertReview,
   ExpertSlot,
 } from '../../api/types'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import {
   formatDateHeadingInTz,
   formatDateKeyInTz,
@@ -31,8 +31,10 @@ export function ExpertDetailPage() {
   const [reviews, setReviews] = useState<ExpertReview[]>([])
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
+  const [loadedForId, setLoadedForId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const isLoading = Boolean(expertId) && loadedForId !== expertId
 
   const loadSlots = useCallback(async () => {
     if (!expertId) return
@@ -45,23 +47,41 @@ export function ExpertDetailPage() {
 
   useEffect(() => {
     if (!expertId) return
-    setIsLoading(true)
-    setError(null)
+    let cancelled = false
+
     void Promise.all([
       getExpertById(expertId),
       getExpertSlots(expertId, { kind: 'intro' }),
       getExpertReviews(expertId),
     ])
       .then(([exp, sl, rev]) => {
+        if (cancelled) return
         setExpert(exp)
         setSlots(sl)
         setReviews(rev.items)
+        setError(null)
+        setLoadedForId(expertId)
       })
       .catch(() => {
+        if (cancelled) return
         setError('Не удалось загрузить профиль эксперта.')
+        setLoadedForId(expertId)
       })
-      .finally(() => setIsLoading(false))
+
+    return () => {
+      cancelled = true
+    }
   }, [expertId])
+
+  useEffect(() => {
+    if (!expertId || isModalOpen) return
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        void loadSlots().catch(() => {})
+      }
+    }, 15_000)
+    return () => window.clearInterval(id)
+  }, [expertId, isModalOpen, loadSlots])
 
   // Группировка слотов по локальной дате студента (слоты уже посчитаны сервером)
   const groupedSlots = slots.reduce<
@@ -155,8 +175,11 @@ export function ExpertDetailPage() {
               </p>
             ) : (
               <div className="expert-detail__reviews">
-                {reviews.map((rev) => (
-                  <article key={rev.id} className="expert-detail__review">
+                {reviews.map((rev, idx) => (
+                  <article
+                    key={`${rev.created_at}-${idx}`}
+                    className="expert-detail__review"
+                  >
                     <div className="expert-detail__review-top">
                       <strong>{rev.student_label}</strong>
                       <span>★ {rev.rating}</span>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { getProfessions } from '../../api/auth'
 import { getExperts } from '../../api/catalog'
@@ -8,7 +8,7 @@ import type {
   Locale,
   ProfessionItem,
 } from '../../api/types'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { formatDateTimeInTz } from '../../utils/format'
 import { CATALOG_COPY, LANGUAGE_LABELS, SORT_OPTIONS } from './studentData'
 import './CatalogPage.scss'
@@ -28,16 +28,29 @@ export function CatalogPage() {
   const [professions, setProfessions] = useState<ProfessionItem[]>([])
   const [experts, setExperts] = useState<ExpertCard[]>([])
   const [nextCursor, setNextCursor] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
+  const [retryNonce, setRetryNonce] = useState(0)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const [selectedProfession, setSelectedProfession] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
+  const [debouncedQuery, setDebouncedQuery] = useState('')
   const [language, setLanguage] = useState<Locale | ''>('')
   const [minYears, setMinYears] = useState('')
   const [minRating, setMinRating] = useState('')
   const [sort, setSort] = useState<ExpertSort>('rating')
+
+  const abortRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim()
+    const timer = window.setTimeout(
+      () => setDebouncedQuery(trimmed),
+      trimmed ? 250 : 0,
+    )
+    return () => window.clearTimeout(timer)
+  }, [searchQuery])
 
   useEffect(() => {
     void getProfessions()
@@ -45,44 +58,106 @@ export function CatalogPage() {
       .catch(() => {})
   }, [])
 
-  const loadExperts = useCallback(
-    async (cursor?: string) => {
-      if (cursor) {
-        setIsLoadingMore(true)
-      } else {
-        setIsLoading(true)
+  const requestKey = `${selectedProfession}|${language}|${minYears}|${minRating}|${debouncedQuery}|${sort}|${retryNonce}`
+  const isLoading = loadedKey !== requestKey
+
+  useEffect(() => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    const { signal } = controller
+
+    void getExperts(
+      {
+        profession: selectedProfession || undefined,
+        language: language || undefined,
+        min_years: minYears ? Number(minYears) : undefined,
+        min_rating: minRating ? Number(minRating) : undefined,
+        q: debouncedQuery || undefined,
+        sort,
+        limit: 12,
+      },
+      signal,
+    )
+      .then((res) => {
+        if (signal.aborted) return
+        setExperts(res.items)
+        setNextCursor(res.next_cursor)
+        setError(null)
+        setLoadedKey(requestKey)
+      })
+      .catch((err) => {
+        if (
+          signal.aborted ||
+          (err instanceof Error && err.name === 'AbortError')
+        ) {
+          return
+        }
+        setError(CATALOG_COPY.errorText)
+        setLoadedKey(requestKey)
+      })
+
+    return () => {
+      controller.abort()
+    }
+  }, [
+    selectedProfession,
+    language,
+    minYears,
+    minRating,
+    debouncedQuery,
+    sort,
+    requestKey,
+  ])
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        setRetryNonce((n) => n + 1)
       }
-      setError(null)
-      try {
-        const res = await getExperts({
+    }, 15_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  const handleLoadMore = async () => {
+    if (!nextCursor || isLoadingMore) return
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    const { signal } = controller
+
+    setIsLoadingMore(true)
+    try {
+      const res = await getExperts(
+        {
           profession: selectedProfession || undefined,
           language: language || undefined,
           min_years: minYears ? Number(minYears) : undefined,
           min_rating: minRating ? Number(minRating) : undefined,
-          q: searchQuery.trim() || undefined,
+          q: debouncedQuery || undefined,
           sort,
-          cursor,
+          cursor: nextCursor,
           limit: 12,
-        })
-        if (cursor) {
-          setExperts((prev) => [...prev, ...res.items])
-        } else {
-          setExperts(res.items)
-        }
-        setNextCursor(res.next_cursor)
-      } catch {
-        setError(CATALOG_COPY.errorText)
-      } finally {
-        setIsLoading(false)
+        },
+        signal,
+      )
+      if (signal.aborted) return
+      setExperts((prev) => [...prev, ...res.items])
+      setNextCursor(res.next_cursor)
+    } catch (err) {
+      if (
+        signal.aborted ||
+        (err instanceof Error && err.name === 'AbortError')
+      ) {
+        return
+      }
+      setError(CATALOG_COPY.errorText)
+    } finally {
+      if (!signal.aborted) {
         setIsLoadingMore(false)
       }
-    },
-    [selectedProfession, language, minYears, minRating, searchQuery, sort],
-  )
-
-  useEffect(() => {
-    void loadExperts()
-  }, [loadExperts])
+    }
+  }
 
   const hasActiveFilters = Boolean(
     selectedProfession || searchQuery.trim() || language || minYears || minRating,
@@ -209,7 +284,7 @@ export function CatalogPage() {
           <button
             type="button"
             className="catalog-page__retry-btn"
-            onClick={() => void loadExperts()}
+            onClick={() => setRetryNonce((n) => n + 1)}
           >
             {CATALOG_COPY.retry}
           </button>
@@ -306,7 +381,7 @@ export function CatalogPage() {
                 type="button"
                 className="catalog-page__more-btn"
                 disabled={isLoadingMore}
-                onClick={() => void loadExperts(nextCursor)}
+                onClick={() => void handleLoadMore()}
               >
                 {isLoadingMore ? CATALOG_COPY.loading : CATALOG_COPY.loadMore}
               </button>

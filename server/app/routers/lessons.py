@@ -13,7 +13,7 @@ from ..middleware.rules import TICKET_TTL
 from ..schemas import PlatformJoinOut, ZoomJoinOut, age
 from ..middleware.services import can_join, get_participant_lesson
 from .signaling.signal import ticket_key
-from .signaling.turn_credentials import turn_servers
+from .signaling.turn_credentials import get_turn_servers
 
 router = APIRouter(prefix="/lessons", tags=["lessons"])
 
@@ -30,8 +30,11 @@ async def join_lesson(
 
     profile = await session.get_one(StudentProfile, lesson.student_id)
     relay = age(profile.date_of_birth) < 18
-    # turn, expires_at = await turn_servers(redis)
-    turn = turn_servers()
+    turn, expires_at = await get_turn_servers(redis, require_turn=relay)
+    ice_servers: list[dict] = []
+    if settings.stun_urls:
+        ice_servers.append({"urls": settings.stun_urls})
+    ice_servers.extend(turn)
     role = Role.student if user.id == lesson.student_id else Role.expert
     ticket = secrets.token_urlsafe(32)
     await redis.set(ticket_key(ticket), json.dumps({
@@ -43,8 +46,7 @@ async def join_lesson(
         expires_in=TICKET_TTL,
         role=role,
         ice_transport_policy="relay" if relay else "all",
-        ice_servers=[{"urls": settings.stun_urls}, *turn],
-        # credentials_expire_at=expires_at,
-        credentials_expire_at=None,
+        ice_servers=ice_servers,
+        credentials_expire_at=expires_at,
         zoom_join_url=lesson.zoom_join_url,
     )
