@@ -14,6 +14,7 @@ import {
   resetPassword,
   verifyEmail,
 } from '../../api/auth'
+import { formatApiError } from '../../api/errorMessages'
 import {
   ApiError,
   type Locale,
@@ -26,7 +27,6 @@ import {
   EXPERT_CONSENT_ITEMS,
   EXPERT_GATE_COPY,
   EXPERT_LOCALES,
-  getApiErrorMessage,
   isStrongExpertPassword,
   isValidHttpsUrl,
 } from './expertGateData'
@@ -123,11 +123,7 @@ export function ExpertGatePage() {
   const passwordRules = evaluateExpertPassword(regPassword)
 
   const handleError = (err: unknown) => {
-    if (err instanceof ApiError) {
-      setErrorMsg(getApiErrorMessage(err.code, err.message))
-    } else {
-      setErrorMsg('Произошла ошибка. Попробуйте ещё раз.')
-    }
+    setErrorMsg(formatApiError(err))
   }
 
   const handleLoginStep1 = async (e: FormEvent) => {
@@ -289,7 +285,17 @@ export function ExpertGatePage() {
       setResendTimer(60)
       setScreen('verify')
     } catch (err) {
-      handleError(err)
+      if (
+        !IS_MOCK_API &&
+        err instanceof ApiError &&
+        (err.status === 404 || err.status === 405)
+      ) {
+        setErrorMsg(
+          'Самостоятельная регистрация экспертов через API пока закрыта — аккаунты создаются командой Profortis.',
+        )
+      } else {
+        handleError(err)
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -301,7 +307,7 @@ export function ExpertGatePage() {
     setIsSubmitting(true)
     try {
       await verifyEmail({
-        email: verifyEmailAddr || undefined,
+        email: verifyEmailAddr,
         code: verifyCode.trim(),
       })
       setScreen('submitted')
@@ -315,7 +321,7 @@ export function ExpertGatePage() {
   const handleResendCode = async () => {
     if (resendTimer > 0) return
     try {
-      await resendVerificationCode({ email: verifyEmailAddr || undefined })
+      await resendVerificationCode({ email: verifyEmailAddr })
       setResendTimer(60)
       setInfoMsg('Код отправлен повторно.')
     } catch (err) {
@@ -339,8 +345,8 @@ export function ExpertGatePage() {
           return
         }
         await resetPassword({
-          code: resetCode.trim(),
-          new_password: newPassword,
+          token: resetCode.trim(),
+          password: newPassword,
         })
         setScreen('main')
         setMode('login')

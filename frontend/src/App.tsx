@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './context/AuthContext'
 import { DashboardStubPage } from './pages/DashboardStub/DashboardStubPage'
 import { ExpertGatePage } from './pages/ExpertGate/ExpertGatePage'
+import { PasswordResetPage } from './pages/PasswordReset/PasswordResetPage'
 import { CatalogPage } from './pages/StudentApp/CatalogPage'
 import { ExpertDetailPage } from './pages/StudentApp/ExpertDetailPage'
 import { StudentLayout } from './pages/StudentApp/StudentLayout'
@@ -22,6 +23,7 @@ function App() {
           <Route path="/usergate" element={<UserGatePage />} />
           <Route path="/ExpertGate" element={<ExpertGatePage />} />
           <Route path="/expertgate" element={<ExpertGatePage />} />
+          <Route path="/password/reset" element={<PasswordResetPage />} />
 
           <Route path="/student" element={<StudentLayout />}>
             <Route index element={<Navigate to="catalog" replace />} />

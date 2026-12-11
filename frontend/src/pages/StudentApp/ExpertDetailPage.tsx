@@ -155,8 +155,11 @@ export function ExpertDetailPage() {
               </p>
             ) : (
               <div className="expert-detail__reviews">
-                {reviews.map((rev) => (
-                  <article key={rev.id} className="expert-detail__review">
+                {reviews.map((rev, idx) => (
+                  <article
+                    key={`${rev.created_at}-${idx}`}
+                    className="expert-detail__review"
+                  >
                     <div className="expert-detail__review-top">
                       <strong>{rev.student_label}</strong>
                       <span>★ {rev.rating}</span>

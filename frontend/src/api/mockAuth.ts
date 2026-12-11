@@ -10,6 +10,7 @@ import {
   type RegisterStudentRequest,
   type ResendVerifyRequest,
   type ResetPasswordRequest,
+  type UserOut,
   type VerifyEmailRequest,
 } from './types'
 
@@ -104,14 +105,14 @@ function findUserByIdentifier(identifier: string): MockUserRecord | undefined {
 
 export async function mockRegisterStudent(
   payload: RegisterStudentRequest,
-): Promise<{ status: string }> {
+): Promise<UserOut> {
   await delay()
   const email = normEmail(payload.email)
   const phone = normPhone(payload.phone)
 
   if (!email && !phone) {
     throw new ApiError(400, 'validation_error', 'Укажите email или телефон', {
-      email: 'Заполните email или телефон',
+      fields: [{ field: 'email', message: 'Заполните email или телефон' }],
     })
   }
 
@@ -137,16 +138,21 @@ export async function mockRegisterStudent(
         400,
         'validation_error',
         'Для участников младше 18 лет обязательны данные родителя или опекуна',
-        { guardian: 'Заполните имя, телефон и email опекуна' },
+        {
+          fields: [
+            { field: 'guardian', message: 'Заполните имя, телефон и email опекуна' },
+          ],
+        },
       )
     }
   }
 
   const id = `01930000-0000-7000-8000-${String(mockUsers.length + 1).padStart(12, '0')}`
+  const status = email ? 'pending_verification' : 'active'
   mockUsers.push({
     id,
     role: 'student',
-    status: 'pending_verification',
+    status,
     email,
     phone,
     password: payload.password,
@@ -156,19 +162,24 @@ export async function mockRegisterStudent(
     is_minor: isMinor,
   })
 
-  return { status: 'pending_verification' }
+  return {
+    id,
+    role: 'student',
+    status,
+    display_name: payload.display_name.trim(),
+  }
 }
 
 export async function mockRegisterExpert(
   payload: RegisterExpertRequest,
-): Promise<{ status: string }> {
+): Promise<UserOut> {
   await delay()
   const email = normEmail(payload.email)
   const phone = normPhone(payload.phone)
 
   if (!email && !phone) {
     throw new ApiError(400, 'validation_error', 'Укажите email или телефон', {
-      email: 'Заполните email или телефон',
+      fields: [{ field: 'email', message: 'Заполните email или телефон' }],
     })
   }
 
@@ -195,34 +206,37 @@ export async function mockRegisterExpert(
     locale: payload.locale || 'ru',
   })
 
-  return { status: 'pending_verification' }
+  return {
+    id,
+    role: 'expert',
+    status: 'pending_verification',
+    display_name: payload.display_name.trim(),
+  }
 }
 
 export async function mockVerifyEmail(
   payload: VerifyEmailRequest,
-): Promise<{ status: string }> {
+): Promise<void> {
   await delay()
   if (payload.code.trim() !== '123456') {
     throw new ApiError(
       400,
       'validation_error',
       'Неверный код подтверждения (в мок-режиме используйте 123456)',
-      { code: 'Неверный код' },
+      { fields: [{ field: 'code', message: 'Неверный код' }] },
     )
   }
 
-  const user = findUserByIdentifier(payload.email || payload.phone || '')
+  const user = findUserByIdentifier(payload.email)
   if (user) {
     user.status = 'active'
   }
-  return { status: 'active' }
 }
 
 export async function mockResendVerify(
   _payload: ResendVerifyRequest,
-): Promise<{ sent: boolean }> {
+): Promise<void> {
   await delay(150)
-  return { sent: true }
 }
 
 export async function mockLogin(payload: LoginRequest): Promise<LoginResponse> {
@@ -291,24 +305,22 @@ export async function mockLogout(): Promise<void> {
 
 export async function mockForgotPassword(
   _payload: ForgotPasswordRequest,
-): Promise<{ ok: boolean }> {
+): Promise<void> {
   await delay()
-  return { ok: true }
 }
 
 export async function mockResetPassword(
   payload: ResetPasswordRequest,
-): Promise<{ ok: boolean }> {
+): Promise<void> {
   await delay()
-  if (payload.code.trim() !== '123456') {
+  if (payload.token.trim() !== '123456') {
     throw new ApiError(
       400,
       'validation_error',
-      'Неверный код восстановления (в мок-режиме используйте 123456)',
-      { code: 'Неверный код' },
+      'Неверный токен восстановления (в мок-режиме используйте 123456)',
+      { fields: [{ field: 'token', message: 'Неверный токен' }] },
     )
   }
-  return { ok: true }
 }
 
 export async function mockGetProfessions(): Promise<ProfessionItem[]> {

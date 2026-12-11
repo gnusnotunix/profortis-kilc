@@ -11,4 +11,16 @@ export default defineConfig({
     apply: 'serve',
   },
   plugins: [react()],
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY_TARGET || 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
+      '/ws': {
+        target: process.env.VITE_WS_PROXY_TARGET || 'ws://127.0.0.1:8000',
+        ws: true,
+      },
+    },
+  },
 })

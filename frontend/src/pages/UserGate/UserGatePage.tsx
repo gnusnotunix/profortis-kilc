@@ -13,11 +13,12 @@ import {
   resetPassword,
   verifyEmail,
 } from '../../api/auth'
+import { formatApiError } from '../../api/errorMessages'
 import {
   ApiError,
-  type ConsentInput,
   type EducationStage,
   type Locale,
+  type RegisterConsentInput,
   type TwoFactorChannel,
 } from '../../api/types'
 import { useAuth } from '../../context/AuthContext'
@@ -26,7 +27,6 @@ import { UserConsents } from './UserConsents'
 import { UserRoad } from './UserRoad'
 import {
   EDUCATION_STAGES,
-  getApiErrorMessage,
   LOCALES,
   USER_GATE_COPY,
 } from './userGateData'
@@ -138,25 +138,17 @@ export function UserGatePage() {
     mode === 'login' ? USER_GATE_COPY.road.login : USER_GATE_COPY.road.register
   const activeRoadStep: 1 | 2 = mode === 'login' ? loginStep : registerStep
 
-  const buildConsents = (isMinor: boolean): ConsentInput[] => {
+  const buildConsents = (isMinor: boolean): RegisterConsentInput[] => {
     const grantedBy = isMinor ? 'guardian' : 'self'
-    const list: ConsentInput[] = [
+    return [
       { type: 'terms', granted_by: grantedBy, text_version: 'v1' },
       { type: 'privacy', granted_by: grantedBy, text_version: 'v1' },
     ]
-    if (recordingAccepted) {
-      list.push({ type: 'recording', granted_by: grantedBy, text_version: 'v1' })
-    }
-    return list
   }
 
   const handleError = (err: unknown) => {
     setHasErrorMood(true)
-    if (err instanceof ApiError) {
-      setErrorMsg(getApiErrorMessage(err.code, err.message))
-    } else {
-      setErrorMsg('Произошла ошибка. Попробуйте ещё раз.')
-    }
+    setErrorMsg(formatApiError(err))
   }
 
   const handleLoginStep1 = async (e: FormEvent) => {
@@ -255,6 +247,13 @@ export function UserGatePage() {
       return
     }
 
+    const gradeNum = Number(gradeOrYear)
+    if (!Number.isInteger(gradeNum) || gradeNum < 1 || gradeNum > 12) {
+      setHasErrorMood(true)
+      setErrorMsg('Укажите класс или курс числом от 1 до 12.')
+      return
+    }
+
     const timezone =
       Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Almaty'
     const email = normalizeEmail(regEmail)
@@ -262,7 +261,7 @@ export function UserGatePage() {
 
     setIsSubmitting(true)
     try {
-      await registerStudent({
+      const created = await registerStudent({
         full_name: fullName.trim(),
         display_name: displayName.trim(),
         email,
@@ -270,7 +269,7 @@ export function UserGatePage() {
         password: regPassword,
         date_of_birth: dateOfBirth,
         education_stage: educationStage,
-        grade_or_year: gradeOrYear.trim(),
+        grade_or_year: gradeNum,
         timezone,
         locale,
         consents: buildConsents(isMinorStudent),
@@ -283,10 +282,20 @@ export function UserGatePage() {
           : undefined,
       })
 
-      setVerifyTargetEmail(email || '')
-      setVerifyTargetPhone(phone || '')
-      setResendTimer(60)
-      setScreen('verify')
+      if (created.status === 'active' || !email) {
+        setIsSuccessMood(true)
+        setMode('login')
+        setLoginStep(1)
+        setIdentifier(phone || '')
+        setInfoMsg(
+          'Аккаунт создан! Войдите по номеру телефона и паролю.',
+        )
+      } else {
+        setVerifyTargetEmail(email)
+        setVerifyTargetPhone(phone || '')
+        setResendTimer(60)
+        setScreen('verify')
+      }
     } catch (err) {
       handleError(err)
     } finally {
@@ -301,8 +310,7 @@ export function UserGatePage() {
     setIsSubmitting(true)
     try {
       await verifyEmail({
-        email: verifyTargetEmail || undefined,
-        phone: verifyTargetPhone || undefined,
+        email: verifyTargetEmail,
         code: verifyCode.trim(),
       })
       setIsSuccessMood(true)
@@ -323,8 +331,7 @@ export function UserGatePage() {
     if (resendTimer > 0) return
     try {
       await resendVerificationCode({
-        email: verifyTargetEmail || undefined,
-        phone: verifyTargetPhone || undefined,
+        email: verifyTargetEmail,
       })
       setResendTimer(60)
       setInfoMsg('Код отправлен повторно.')
@@ -345,8 +352,8 @@ export function UserGatePage() {
         setInfoMsg(USER_GATE_COPY.forgot.subtitle)
       } else {
         await resetPassword({
-          code: resetCode.trim(),
-          new_password: newPassword,
+          token: resetCode.trim(),
+          password: newPassword,
         })
         setScreen('main')
         setMode('login')
@@ -900,7 +907,9 @@ export function UserGatePage() {
                 <label className="auth-gate__field">
                   <span>{USER_GATE_COPY.registerStep2.gradeLabel}</span>
                   <input
-                    type="text"
+                    type="number"
+                    min={1}
+                    max={12}
                     required
                     value={gradeOrYear}
                     placeholder={USER_GATE_COPY.registerStep2.gradePlaceholder}

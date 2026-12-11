@@ -1,4 +1,4 @@
-import { httpRequest } from './httpClient'
+import { httpRequest, refreshAccessToken } from './httpClient'
 import {
   mockForgotPassword,
   mockGetMe,
@@ -13,6 +13,8 @@ import {
 } from './mockAuth'
 import { clearAccessToken, setAccessToken } from './tokenStore'
 import type {
+  AppConfigResponse,
+  CursorListResponse,
   ForgotPasswordRequest,
   LoginRequest,
   LoginResponse,
@@ -22,10 +24,11 @@ import type {
   RegisterStudentRequest,
   ResendVerifyRequest,
   ResetPasswordRequest,
+  UserOut,
   VerifyEmailRequest,
 } from './types'
 
-export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false'
+export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true'
 
 export function normalizeEmail(email: string): string | undefined {
   const cleaned = email.trim().toLowerCase()
@@ -55,31 +58,38 @@ export function calculateAgeFromDob(dob: string): number | null {
 
 export async function registerStudent(
   payload: RegisterStudentRequest,
-): Promise<{ status: string }> {
+): Promise<UserOut> {
   if (IS_MOCK_API) return mockRegisterStudent(payload)
-  return httpRequest('/auth/register/student', { method: 'POST', body: payload })
+  return httpRequest<UserOut>('/auth/register/student', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
-// provisional: в API-SCHEMAS.md v1 публичной регистрации экспертов нет, эндпоинт может измениться
+// provisional: в server/app/routers/auth.py публичной регистрации экспертов нет
 export async function registerExpert(
   payload: RegisterExpertRequest,
-): Promise<{ status: string }> {
+): Promise<UserOut> {
   if (IS_MOCK_API) return mockRegisterExpert(payload)
-  return httpRequest('/auth/register/expert', { method: 'POST', body: payload })
+  return httpRequest<UserOut>('/auth/register/expert', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
-export async function verifyEmail(
-  payload: VerifyEmailRequest,
-): Promise<{ status: string }> {
+export async function verifyEmail(payload: VerifyEmailRequest): Promise<void> {
   if (IS_MOCK_API) return mockVerifyEmail(payload)
-  return httpRequest('/auth/verify', { method: 'POST', body: payload })
+  await httpRequest<void>('/auth/verify', { method: 'POST', body: payload })
 }
 
 export async function resendVerificationCode(
   payload: ResendVerifyRequest,
-): Promise<{ sent: boolean }> {
+): Promise<void> {
   if (IS_MOCK_API) return mockResendVerify(payload)
-  return httpRequest('/auth/verify/resend', { method: 'POST', body: payload })
+  await httpRequest<void>('/auth/verify/resend', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function login(payload: LoginRequest): Promise<LoginResponse> {
@@ -90,6 +100,11 @@ export async function login(payload: LoginRequest): Promise<LoginResponse> {
   })
   setAccessToken(res.access_token)
   return res
+}
+
+export async function refreshSession(): Promise<boolean> {
+  if (IS_MOCK_API) return false
+  return refreshAccessToken()
 }
 
 export async function logout(): Promise<void> {
@@ -103,16 +118,22 @@ export async function logout(): Promise<void> {
 
 export async function forgotPassword(
   payload: ForgotPasswordRequest,
-): Promise<{ ok: boolean }> {
+): Promise<void> {
   if (IS_MOCK_API) return mockForgotPassword(payload)
-  return httpRequest('/auth/password/forgot', { method: 'POST', body: payload })
+  await httpRequest<void>('/auth/password/forgot', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function resetPassword(
   payload: ResetPasswordRequest,
-): Promise<{ ok: boolean }> {
+): Promise<void> {
   if (IS_MOCK_API) return mockResetPassword(payload)
-  return httpRequest('/auth/password/reset', { method: 'POST', body: payload })
+  await httpRequest<void>('/auth/password/reset', {
+    method: 'POST',
+    body: payload,
+  })
 }
 
 export async function getMe(): Promise<MeResponse> {
@@ -120,10 +141,16 @@ export async function getMe(): Promise<MeResponse> {
   return httpRequest<MeResponse>('/me', { method: 'GET' })
 }
 
+export async function getAppConfig(): Promise<AppConfigResponse> {
+  if (IS_MOCK_API) return { payments_mode: 'mock' }
+  return httpRequest<AppConfigResponse>('/config', { method: 'GET' })
+}
+
 export async function getProfessions(): Promise<ProfessionItem[]> {
   if (IS_MOCK_API) return mockGetProfessions()
-  const res = await httpRequest<{ items: ProfessionItem[] }>('/professions', {
-    method: 'GET',
-  })
+  const res = await httpRequest<CursorListResponse<ProfessionItem>>(
+    '/professions',
+    { method: 'GET' },
+  )
   return res.items
 }

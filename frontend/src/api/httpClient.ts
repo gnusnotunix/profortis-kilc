@@ -8,6 +8,8 @@ interface RequestOptions extends Omit<RequestInit, 'body'> {
   skipAuthRefresh?: boolean
 }
 
+let refreshInFlight: Promise<boolean> | null = null
+
 async function parseError(response: Response): Promise<ApiError> {
   try {
     const data = (await response.json()) as Partial<ApiErrorPayload>
@@ -29,21 +31,29 @@ async function parseError(response: Response): Promise<ApiError> {
   )
 }
 
-async function tryRefreshToken(): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-    })
-    if (!res.ok) return false
-    const data = (await res.json()) as { access_token?: string }
-    if (!data.access_token) return false
-    setAccessToken(data.access_token)
-    return true
-  } catch {
-    return false
-  }
+export async function refreshAccessToken(): Promise<boolean> {
+  if (refreshInFlight) return refreshInFlight
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+      })
+      if (!res.ok) return false
+      const data = (await res.json()) as { access_token?: string }
+      if (!data.access_token) return false
+      setAccessToken(data.access_token)
+      return true
+    } catch {
+      return false
+    } finally {
+      refreshInFlight = null
+    }
+  })()
+
+  return refreshInFlight
 }
 
 export async function httpRequest<T>(
@@ -82,7 +92,7 @@ export async function httpRequest<T>(
       apiError.code === 'token_expired' &&
       !skipAuthRefresh
     ) {
-      const refreshed = await tryRefreshToken()
+      const refreshed = await refreshAccessToken()
       if (refreshed) {
         return httpRequest<T>(path, { ...options, skipAuthRefresh: true })
       }

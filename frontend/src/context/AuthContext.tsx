@@ -6,7 +6,12 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { getMe, IS_MOCK_API, logout as apiLogout } from '../api/auth'
+import {
+  getMe,
+  IS_MOCK_API,
+  logout as apiLogout,
+  refreshSession,
+} from '../api/auth'
 import { getAccessToken } from '../api/tokenStore'
 import type { MeResponse } from '../api/types'
 
@@ -38,20 +43,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!IS_MOCK_API && getAccessToken()) {
-      void refreshMe()
-    } else {
-      setIsLoading(false)
+    let cancelled = false
+
+    async function bootstrapSession() {
+      if (IS_MOCK_API) {
+        if (!cancelled) setIsLoading(false)
+        return
+      }
+      try {
+        if (!getAccessToken()) {
+          const ok = await refreshSession()
+          if (!ok) {
+            if (!cancelled) {
+              setUser(null)
+              setIsLoading(false)
+            }
+            return
+          }
+        }
+        const me = await getMe()
+        if (!cancelled) setUser(me)
+      } catch {
+        if (!cancelled) setUser(null)
+      } finally {
+        if (!cancelled) setIsLoading(false)
+      }
     }
+
+    void bootstrapSession()
 
     const handleExpired = () => {
       setUser(null)
     }
     window.addEventListener('profortis:auth-expired', handleExpired)
     return () => {
+      cancelled = true
       window.removeEventListener('profortis:auth-expired', handleExpired)
     }
-  }, [refreshMe])
+  }, [])
 
   const logout = useCallback(async () => {
     await apiLogout()
