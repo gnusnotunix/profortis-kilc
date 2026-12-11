@@ -1,0 +1,334 @@
+@use '../../styles/tokens' as *;
+
+// ============================================================================
+// ОБОЛОЧКА КАБИНЕТА ЭКСПЕРТА (/expert/*)
+// Тёмный графитовый сайдбар #141518 слева (260px), светлая рабочая область #f6f7f9
+// ============================================================================
+
+.expert-shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  background-color: #f6f7f9;
+  color: #141518;
+
+  &__loading {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #5b6270;
+    background-color: #f6f7f9;
+  }
+
+  &__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    background-color: #141518;
+    color: #ffffff;
+    border-right: 1px solid #26282e;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  &__sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  &__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  &__brand {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  &__badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid #30343d;
+    background-color: #1d1f24;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #d4d8e0;
+  }
+
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #a1a7b3;
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background-color: #1d2026;
+      color: #ffffff;
+    }
+
+    &.is-active {
+      background-color: rgba(253, 75, 75, 0.14);
+      color: #ff7676;
+      font-weight: 600;
+    }
+  }
+
+  &__user-box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__profile-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: #1b1d22;
+    border: 1px solid #2b2e36;
+    text-decoration: none;
+    color: #ffffff;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+
+    &:hover {
+      background-color: #22252c;
+      border-color: #3a3f4a;
+    }
+
+    &.is-active {
+      border-color: var(--color-accent-primary);
+      background-color: #241b1d;
+    }
+  }
+
+  &__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-color: rgba(253, 75, 75, 0.18);
+    color: #ff7676;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__profile-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  &__profile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+
+    svg {
+      flex-shrink: 0;
+      color: #7c8391;
+    }
+  }
+
+  &__user-name {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__user-tz {
+    font-size: 11px;
+    color: #8f96a3;
+  }
+
+  &__role-pill {
+    align-self: flex-start;
+    margin-top: 3px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #262932;
+    color: #d4d8e0;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  &__logout {
+    height: 36px;
+    border: 1px solid #2e323b;
+    border-radius: 8px;
+    background-color: #191b20;
+    color: #d4d8e0;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+
+    &:hover {
+      background-color: #23262e;
+      color: #ffffff;
+    }
+  }
+
+  &__main {
+    min-width: 0;
+    padding: 28px 32px 48px;
+  }
+
+  &__mobile-header,
+  &__bottom-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .expert-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+
+    &__sidebar {
+      display: none;
+    }
+
+    &__mobile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background-color: #141518;
+      color: #ffffff;
+      border-bottom: 1px solid #26282e;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    &__mobile-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    &__mobile-profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    &__mobile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: rgba(253, 75, 75, 0.2);
+      color: #ff7676;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    &__mobile-user {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    &__mobile-logout {
+      padding: 6px 10px;
+      border: 1px solid #30343d;
+      border-radius: 8px;
+      background-color: #1d1f24;
+      color: #d4d8e0;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    &__main {
+      padding: 16px 14px 84px;
+    }
+
+    &__bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      min-height: 62px;
+      background-color: #141518;
+      border-top: 1px solid #26282e;
+    }
+
+    &__bottom-link {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 44px;
+      text-decoration: none;
+      color: #8f96a3;
+      font-size: 10px;
+      font-weight: 500;
+
+      &.is-active {
+        color: #ff7676;
+        font-weight: 600;
+      }
+    }
+  }
+}

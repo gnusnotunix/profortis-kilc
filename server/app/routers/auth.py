@@ -12,7 +12,7 @@ from redis.asyncio import Redis
 
 from ..deps import CurrentUser, RedisDep, SessionDep, check_status, load_active_user
 from ..errors import ConsentRequired, RateLimited, Unauthorized
-from ..middleware.mailer import send_verification_code
+from ..middleware.mailer import generate_email_code, send_verification_code
 from ..models import (Consent, ConsentType, ExpertProfession, ExpertProfile, ExpertStatus,
     GrantedBy, Profession, Role, StudentProfile, User, UserStatus)
 from ..schemas import (ExpertRegisterIn, LoginIn, MeOut, StudentRegisterIn, TokenOut, UserOut,
@@ -57,8 +57,9 @@ async def issue_tokens(
 
 
 async def send_code(email: str, redis: Redis, background: BackgroundTasks) -> None:
-    code = f"{secrets.randbelow(1_000_000):06d}"
+    code = generate_email_code()
     await redis.set(f"verify_code:{email}", code, ex=CODE_TTL)
+    await redis.delete(f"verify_attempts:{email}")
     background.add_task(send_verification_code, email, code)
 
 

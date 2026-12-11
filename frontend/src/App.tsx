@@ -1,60 +1,141 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { AuthProvider } from './context/AuthContext'
-import { DashboardStubPage } from './pages/DashboardStub/DashboardStubPage'
-import { ExpertGatePage } from './pages/ExpertGate/ExpertGatePage'
-import { CatalogPage } from './pages/StudentApp/CatalogPage'
-import { ExpertDetailPage } from './pages/StudentApp/ExpertDetailPage'
-import { StudentLayout } from './pages/StudentApp/StudentLayout'
-import {
-  StudentLessonsPreview,
-  StudentSectionStub,
-} from './pages/StudentApp/StudentSectionStub'
-import { UserGatePage } from './pages/UserGate/UserGatePage'
-import { WelcomePage } from './pages/WelcomePage/WelcomePage'
+
+const WelcomePage = lazy(() =>
+  import('./pages/WelcomePage/WelcomePage').then((m) => ({
+    default: m.WelcomePage,
+  })),
+)
+const UserGatePage = lazy(() =>
+  import('./pages/UserGate/UserGatePage').then((m) => ({
+    default: m.UserGatePage,
+  })),
+)
+const ExpertGatePage = lazy(() =>
+  import('./pages/ExpertGate/ExpertGatePage').then((m) => ({
+    default: m.ExpertGatePage,
+  })),
+)
+const ExpertLayout = lazy(() =>
+  import('./pages/ExpertApp/ExpertLayout').then((m) => ({
+    default: m.ExpertLayout,
+  })),
+)
+const ExpertLessonsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertLessonsPage').then((m) => ({
+    default: m.ExpertLessonsPage,
+  })),
+)
+const ExpertSchedulePage = lazy(() =>
+  import('./pages/ExpertApp/ExpertSchedulePage').then((m) => ({
+    default: m.ExpertSchedulePage,
+  })),
+)
+const ExpertStudentsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertStudentsPage').then((m) => ({
+    default: m.ExpertStudentsPage,
+  })),
+)
+const ExpertMaterialsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertMaterialsPage').then((m) => ({
+    default: m.ExpertMaterialsPage,
+  })),
+)
+const ExpertEarningsPage = lazy(() =>
+  import('./pages/ExpertApp/ExpertEarningsPage').then((m) => ({
+    default: m.ExpertEarningsPage,
+  })),
+)
+const ExpertProfilePage = lazy(() =>
+  import('./pages/ExpertApp/ExpertProfilePage').then((m) => ({
+    default: m.ExpertProfilePage,
+  })),
+)
+const StudentLayout = lazy(() =>
+  import('./pages/StudentApp/StudentLayout').then((m) => ({
+    default: m.StudentLayout,
+  })),
+)
+const CatalogPage = lazy(() =>
+  import('./pages/StudentApp/CatalogPage').then((m) => ({
+    default: m.CatalogPage,
+  })),
+)
+const ExpertDetailPage = lazy(() =>
+  import('./pages/StudentApp/ExpertDetailPage').then((m) => ({
+    default: m.ExpertDetailPage,
+  })),
+)
+const StudentLessonsPreview = lazy(() =>
+  import('./pages/StudentApp/StudentSectionStub').then((m) => ({
+    default: m.StudentLessonsPreview,
+  })),
+)
+const StudentSectionStub = lazy(() =>
+  import('./pages/StudentApp/StudentSectionStub').then((m) => ({
+    default: m.StudentSectionStub,
+  })),
+)
+const StudentProfilePage = lazy(() =>
+  import('./pages/StudentApp/StudentProfilePage').then((m) => ({
+    default: m.StudentProfilePage,
+  })),
+)
+const StudentTariffsPage = lazy(() =>
+  import('./pages/StudentApp/StudentTariffsPage').then((m) => ({
+    default: m.StudentTariffsPage,
+  })),
+)
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/welcome" element={<WelcomePage />} />
-          <Route path="/Usergate" element={<UserGatePage />} />
-          <Route path="/usergate" element={<UserGatePage />} />
-          <Route path="/ExpertGate" element={<ExpertGatePage />} />
-          <Route path="/expertgate" element={<ExpertGatePage />} />
+    <BrowserRouter>
+      <AuthProvider>
+        <Suspense fallback={<div style={{ minHeight: '100vh' }} aria-busy="true" />}>
+          <Routes>
+            <Route path="/welcome" element={<WelcomePage />} />
+            <Route path="/Usergate" element={<UserGatePage />} />
+            <Route path="/usergate" element={<UserGatePage />} />
+            <Route path="/ExpertGate" element={<ExpertGatePage />} />
+            <Route path="/expertgate" element={<ExpertGatePage />} />
 
-          <Route path="/student" element={<StudentLayout />}>
-            <Route index element={<Navigate to="catalog" replace />} />
-            <Route path="catalog" element={<CatalogPage />} />
-            <Route path="experts/:expertId" element={<ExpertDetailPage />} />
-            <Route path="lessons" element={<StudentLessonsPreview />} />
-            <Route
-              path="subscriptions"
-              element={<StudentSectionStub section="subscriptions" />}
-            />
-            <Route
-              path="materials"
-              element={<StudentSectionStub section="materials" />}
-            />
-            <Route
-              path="recordings"
-              element={<StudentSectionStub section="recordings" />}
-            />
-            <Route
-              path="profile"
-              element={<StudentSectionStub section="profile" />}
-            />
-          </Route>
+            <Route path="/student" element={<StudentLayout />}>
+              <Route index element={<Navigate to="catalog" replace />} />
+              <Route path="catalog" element={<CatalogPage />} />
+              <Route path="experts/:expertId" element={<ExpertDetailPage />} />
+              <Route path="lessons" element={<StudentLessonsPreview />} />
+              <Route
+                path="subscriptions"
+                element={<Navigate to="/student/profile" replace />}
+              />
+              <Route path="tariffs" element={<StudentTariffsPage />} />
+              <Route
+                path="materials"
+                element={<StudentSectionStub section="materials" />}
+              />
+              <Route
+                path="recordings"
+                element={<StudentSectionStub section="recordings" />}
+              />
+              <Route path="profile" element={<StudentProfilePage />} />
+            </Route>
 
-          <Route
-            path="/expert"
-            element={<DashboardStubPage expectedRole="expert" />}
-          />
-          <Route path="/" element={<Navigate to="/welcome" replace />} />
-          <Route path="*" element={<Navigate to="/welcome" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            <Route path="/expert" element={<ExpertLayout />}>
+              <Route index element={<Navigate to="lessons" replace />} />
+              <Route path="lessons" element={<ExpertLessonsPage />} />
+              <Route path="schedule" element={<ExpertSchedulePage />} />
+              <Route path="students" element={<ExpertStudentsPage />} />
+              <Route path="materials" element={<ExpertMaterialsPage />} />
+              <Route path="earnings" element={<ExpertEarningsPage />} />
+              <Route path="profile" element={<ExpertProfilePage />} />
+            </Route>
+            <Route path="/" element={<Navigate to="/welcome" replace />} />
+            <Route path="*" element={<Navigate to="/welcome" replace />} />
+          </Routes>
+        </Suspense>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 

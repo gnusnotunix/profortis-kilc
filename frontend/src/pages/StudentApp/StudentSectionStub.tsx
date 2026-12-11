@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { getStudentLessons } from '../../api/catalog'
 import type { LessonItem } from '../../api/types'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { formatDateTimeInTz } from '../../utils/format'
 import { STUB_SECTIONS } from './studentData'
 
@@ -104,8 +104,7 @@ export function StudentLessonsPreview() {
             >
               <div>
                 <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>
-                  {lesson.expert.display_name} ·{' '}
-                  {lesson.kind === 'intro' ? 'Бесплатный вводный' : 'Урок'}
+                  {lesson.expert.display_name} · Индивидуальный урок
                 </div>
                 <div style={{ fontSize: 14, color: '#4b5260' }}>
                   {formatDateTimeInTz(lesson.start_at, tz)} ({tz})

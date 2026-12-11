@@ -1,13 +1,5 @@
 import { IS_MOCK_API } from './auth'
 import { httpRequest } from './httpClient'
-import {
-  mockCreateLesson,
-  mockGetExpertById,
-  mockGetExpertReviews,
-  mockGetExperts,
-  mockGetExpertSlots,
-  mockGetStudentLessons,
-} from './mockCatalog'
 import type {
   CreateLessonRequest,
   CursorListResponse,
@@ -21,8 +13,12 @@ import type {
 
 export async function getExperts(
   params: ExpertsQueryParams = {},
+  signal?: AbortSignal,
 ): Promise<CursorListResponse<ExpertCard>> {
-  if (IS_MOCK_API) return mockGetExperts(params)
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockGetExperts(params)
+  }
   const query = new URLSearchParams()
   if (params.profession) query.set('profession', params.profession)
   if (params.language) query.set('language', params.language)
@@ -35,11 +31,17 @@ export async function getExperts(
   if (params.cursor) query.set('cursor', params.cursor)
   if (params.limit) query.set('limit', String(params.limit))
   const qs = query.toString()
-  return httpRequest(`/experts${qs ? `?${qs}` : ''}`, { method: 'GET' })
+  return httpRequest(`/experts${qs ? `?${qs}` : ''}`, {
+    method: 'GET',
+    signal,
+  })
 }
 
 export async function getExpertById(id: string): Promise<ExpertDetail> {
-  if (IS_MOCK_API) return mockGetExpertById(id)
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockGetExpertById(id)
+  }
   return httpRequest(`/experts/${id}`, { method: 'GET' })
 }
 
@@ -47,13 +49,22 @@ export async function getExpertSlots(
   id: string,
   params: { from?: string; to?: string; kind?: 'intro' | 'regular' } = {},
 ): Promise<ExpertSlot[]> {
-  if (IS_MOCK_API) return mockGetExpertSlots(id)
-  const from = params.from ? new Date(params.from) : new Date()
-  const to = params.to ?? new Date(from.getTime() + 14 * 24 * 3600 * 1000).toISOString()
-  const query = new URLSearchParams({ from: from.toISOString(), to })
-  if (params.kind) query.set('kind', params.kind)
-  const res = await httpRequest<{ items: ExpertSlot[] }>(
-    `/experts/${id}/slots?${query}`,
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockGetExpertSlots(id)
+  }
+  const now = new Date()
+  const defaultFrom = now.toISOString()
+  const defaultTo = new Date(
+    now.getTime() + 13 * 86400_000 + 23 * 3600_000,
+  ).toISOString()
+
+  const query = new URLSearchParams()
+  query.set('from', params.from || defaultFrom)
+  query.set('to', params.to || defaultTo)
+  query.set('kind', params.kind || 'intro')
+  const res = await httpRequest<CursorListResponse<ExpertSlot>>(
+    `/experts/${id}/slots?${query.toString()}`,
     { method: 'GET' },
   )
   return res.items
@@ -63,7 +74,10 @@ export async function getExpertReviews(
   id: string,
   cursor?: string,
 ): Promise<CursorListResponse<ExpertReview>> {
-  if (IS_MOCK_API) return mockGetExpertReviews(id)
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockGetExpertReviews(id)
+  }
   const qs = cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''
   return httpRequest(`/experts/${id}/reviews${qs}`, { method: 'GET' })
 }
@@ -72,7 +86,10 @@ export async function createStudentLesson(
   payload: CreateLessonRequest,
   idempotencyKey: string,
 ): Promise<LessonItem> {
-  if (IS_MOCK_API) return mockCreateLesson(payload, idempotencyKey)
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockCreateLesson(payload, idempotencyKey)
+  }
   return httpRequest('/student/me/lessons', {
     method: 'POST',
     headers: { 'Idempotency-Key': idempotencyKey },
@@ -83,6 +100,9 @@ export async function createStudentLesson(
 export async function getStudentLessons(): Promise<
   CursorListResponse<LessonItem>
 > {
-  if (IS_MOCK_API) return mockGetStudentLessons()
+  if (import.meta.env.DEV && IS_MOCK_API) {
+    const m = await import('./mockCatalog')
+    return m.mockGetStudentLessons()
+  }
   return httpRequest('/student/me/lessons', { method: 'GET' })
 }

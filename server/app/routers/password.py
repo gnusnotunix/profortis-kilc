@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from ..deps import RedisDep, SessionDep
 from ..errors import RateLimited
-from ..middleware.mailer import send_password_reset
+from ..middleware.mailer import generate_email_code, send_password_reset
 from ..models import User, UserStatus
 from ..schemas import PasswordForgotIn, PasswordResetIn
 from ..security import REFRESH_TTL, password_changed_key, password_hash
@@ -34,7 +34,7 @@ async def forgot_password(
     user = await find_user(session, data.identifier)
     if user is None or user.status != UserStatus.active or not user.email:
         return
-    code = f"{secrets.randbelow(1_000_000):06d}"
+    code = generate_email_code()
     await redis.set(f"pwreset:{user.id}", code, ex=RESET_TTL)
     await redis.delete(f"pwreset_attempts:{user.id}")
     background.add_task(send_password_reset, user.email, code)

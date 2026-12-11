@@ -1,5 +1,13 @@
+import { useEffect, useState } from 'react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuth } from '../../context/AuthContext'
+import { getStudentSubscriptions } from '../../api/studentProfile'
+import { useAuth } from '../../context/useAuth'
+import {
+  getUserInitials,
+  SUBSCRIPTIONS_UPDATED_EVENT,
+  useStudentAvatar,
+  useStudentDemoTariff,
+} from '../../utils/studentAvatar'
 import { STUDENT_NAV_ITEMS, STUDENT_SHELL_COPY } from './studentData'
 import './StudentLayout.scss'
 
@@ -33,25 +41,6 @@ function NavIcon({ itemKey }: { itemKey: string }) {
             stroke="currentColor"
             strokeWidth="1.8"
             strokeLinecap="round"
-          />
-        </svg>
-      )
-    case 'subscriptions':
-      return (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-          <rect
-            x="3"
-            y="6"
-            width="18"
-            height="12"
-            rx="2"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          />
-          <path
-            d="M3 10h18"
-            stroke="currentColor"
-            strokeWidth="1.8"
           />
         </svg>
       )
@@ -109,6 +98,31 @@ function NavIcon({ itemKey }: { itemKey: string }) {
 export function StudentLayout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
+  const avatarUrl = useStudentAvatar(user?.id)
+  const demoTariff = useStudentDemoTariff(user?.id)
+  const [activePlanName, setActivePlanName] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!user?.id || user.role !== 'student') return
+    let cancelled = false
+
+    const loadTariff = () => {
+      void getStudentSubscriptions()
+        .then((res) => {
+          if (cancelled) return
+          const active = res.items.find((sub) => sub.status === 'active')
+          setActivePlanName(active ? active.plan.name : null)
+        })
+        .catch(() => {})
+    }
+
+    loadTariff()
+    window.addEventListener(SUBSCRIPTIONS_UPDATED_EVENT, loadTariff)
+    return () => {
+      cancelled = true
+      window.removeEventListener(SUBSCRIPTIONS_UPDATED_EVENT, loadTariff)
+    }
+  }, [user?.id, user?.role])
 
   if (isLoading) {
     return (
@@ -160,15 +174,62 @@ export function StudentLayout() {
         </div>
 
         <div className="student-shell__user-box">
-          <div className="student-shell__user-name">{user.display_name}</div>
-          <div className="student-shell__user-meta">
-            <span>{user.timezone}</span>
-            {user.is_minor && (
-              <span className="student-shell__minor-pill">
-                {STUDENT_SHELL_COPY.minorBadge}
+          <NavLink
+            to="/student/profile"
+            className={({ isActive }) =>
+              `student-shell__profile-card ${isActive ? 'is-active' : ''}`
+            }
+            title={STUDENT_SHELL_COPY.profileHint}
+          >
+            <div className="student-shell__avatar">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={user.display_name} />
+              ) : (
+                <span>{getUserInitials(user.display_name)}</span>
+              )}
+            </div>
+
+            <div className="student-shell__profile-info">
+              <div className="student-shell__profile-top">
+                <span className="student-shell__user-name">
+                  {user.display_name}
+                </span>
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m9 6 6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+
+              <div className="student-shell__user-meta">
+                <span>{user.timezone}</span>
+                {user.is_minor && (
+                  <span className="student-shell__minor-pill">
+                    {STUDENT_SHELL_COPY.minorBadge}
+                  </span>
+                )}
+              </div>
+
+              <span
+                className={`student-shell__tariff-pill ${activePlanName || demoTariff ? 'is-paid' : ''}`}
+              >
+                {activePlanName ??
+                  demoTariff?.priceLabel ??
+                  STUDENT_SHELL_COPY.defaultTariff}
               </span>
-            )}
-          </div>
+            </div>
+          </NavLink>
+
           <button
             type="button"
             className="student-shell__logout"
@@ -185,9 +246,21 @@ export function StudentLayout() {
           {STUDENT_SHELL_COPY.brand}
         </NavLink>
         <div className="student-shell__mobile-actions">
-          <span className="student-shell__mobile-user">
-            {user.display_name}
-          </span>
+          <NavLink
+            to="/student/profile"
+            className="student-shell__mobile-profile"
+          >
+            <span className="student-shell__mobile-avatar">
+              {avatarUrl ? (
+                <img src={avatarUrl} alt={user.display_name} />
+              ) : (
+                getUserInitials(user.display_name)
+              )}
+            </span>
+            <span className="student-shell__mobile-user">
+              {user.display_name}
+            </span>
+          </NavLink>
           <button
             type="button"
             className="student-shell__mobile-logout"
