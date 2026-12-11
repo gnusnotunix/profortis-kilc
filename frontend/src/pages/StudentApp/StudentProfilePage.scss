@@ -26,7 +26,7 @@
   &__subtitle {
     margin: 0;
     font-size: 14px;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
   }
 
   &__grid {
@@ -83,9 +83,9 @@
     border-radius: 50%;
     flex-shrink: 0;
     overflow: hidden;
-    background-color: #fff1f0;
+    background-color: var(--app-accent-soft);
     color: var(--color-accent-primary);
-    border: 2px solid #ffd9d6;
+    border: 2px solid var(--app-accent-border);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -114,7 +114,7 @@
 
   &__meta {
     font-size: 13px;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
     min-height: 18px;
   }
 
@@ -185,15 +185,15 @@
   &__btn {
     height: 40px;
     border-radius: 10px;
-    border: 1px solid #d8dce3;
-    background-color: #f7f8fa;
-    color: #4b5260;
+    border: 1px solid var(--app-border-strong);
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-secondary);
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
 
     &.is-active {
-      background-color: #fff1f0;
+      background-color: var(--app-accent-soft);
       border-color: var(--color-accent-primary);
       color: var(--color-accent-primary);
     }
@@ -227,22 +227,22 @@
   }
 
   &--secondary {
-    background-color: #f7f8fa;
-    border-color: #d8dce3;
-    color: var(--color-text-primary);
+    background-color: var(--app-surface-subtle);
+    border-color: var(--app-border-strong);
+    color: var(--app-text);
 
     &:hover:not(:disabled) {
-      background-color: #eef0f4;
+      background-color: var(--app-surface-hover);
     }
   }
 
   &--ghost {
     background-color: transparent;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
 
     &:hover:not(:disabled) {
-      background-color: #f4f5f7;
-      color: var(--color-text-primary);
+      background-color: var(--app-surface-hover);
+      color: var(--app-text);
     }
   }
 }
@@ -268,7 +268,7 @@
   height: 38px;
   padding: 0 16px;
   border-radius: 10px;
-  background-color: #fff1f0;
+  background-color: var(--app-accent-soft);
   color: var(--color-accent-primary);
   font-size: 13px;
   font-weight: 600;
@@ -282,15 +282,15 @@
   font-weight: 500;
 
   &--error {
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
-    color: #b91c1c;
+    background-color: var(--app-danger-bg);
+    border: 1px solid var(--app-danger-border);
+    color: var(--app-danger-text);
   }
 
   &--success {
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
-    color: #166534;
+    background-color: var(--app-success-bg);
+    border: 1px solid var(--app-success-border);
+    color: var(--app-success-text);
   }
 }
 
@@ -310,7 +310,7 @@
 
 .profile-tariff__recommend-title {
   font-size: 15px;
-  color: var(--color-text-primary);
+  color: var(--app-text);
 }
 
 .profile-tariff {
@@ -328,8 +328,9 @@
   &__basic {
     padding: 14px;
     border-radius: 12px;
-    background-color: #f7f8fa;
-    border: 1px solid #e6e8ec;
+    background-color: var(--app-surface-subtle);
+    border: 1px solid var(--app-border);
+    color: var(--app-text);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -346,14 +347,14 @@
   &__badge {
     padding: 3px 8px;
     border-radius: 999px;
-    background-color: #ecfdf3;
-    color: #166534;
+    background-color: var(--app-success-bg);
+    color: var(--app-success-text);
     font-size: 11px;
     font-weight: 600;
 
     &.is-neutral {
-      background-color: #e6e8ec;
-      color: #4b5260;
+      background-color: var(--app-badge-bg);
+      color: var(--app-badge-text);
     }
   }
 
@@ -363,13 +364,13 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 12px;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
   }
 
   &__progress-track {
     height: 6px;
     border-radius: 999px;
-    background-color: #e6e8ec;
+    background-color: var(--app-border);
     overflow: hidden;
   }
 
@@ -389,8 +390,9 @@
     text-align: left;
     padding: 14px;
     border-radius: 12px;
-    border: 1px solid #d8dce3;
-    background-color: #ffffff;
+    border: 1px solid var(--app-border-strong);
+    background-color: var(--app-surface);
+    color: var(--app-text);
     cursor: pointer;
     display: flex;
     flex-direction: column;
@@ -398,7 +400,7 @@
 
     &.is-selected {
       border-color: var(--color-accent-primary);
-      background-color: #fff5f4;
+      background-color: var(--app-accent-wash);
     }
   }
 
@@ -422,7 +424,7 @@
 
   &__plan-details {
     font-size: 12px;
-    color: var(--color-text-muted);
+    color: var(--app-text-muted);
   }
 
   &__empty {

@@ -35,7 +35,7 @@ export function StudentMaterialsPage() {
     <section style={{ maxWidth: 880, display: 'grid', gap: 16 }}>
       <div>
         <h1 style={{ fontSize: 28, margin: 0 }}>Учебные материалы</h1>
-        <p style={{ margin: '4px 0 0', color: '#555555', fontSize: 14 }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--app-text-muted)', fontSize: 14 }}>
           Ссылки и полезные материалы, которыми с вами поделились эксперты.
         </p>
       </div>
@@ -46,9 +46,9 @@ export function StudentMaterialsPage() {
           style={{
             padding: '10px 14px',
             borderRadius: 10,
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
+            backgroundColor: 'var(--app-danger-bg)',
+            border: '1px solid var(--app-danger-border)',
+            color: 'var(--app-danger-text)',
             fontSize: 13,
           }}
         >
@@ -57,15 +57,15 @@ export function StudentMaterialsPage() {
       )}
 
       {!isLoaded ? (
-        <p style={{ color: '#555555' }}>Загружаем материалы...</p>
+        <p style={{ color: 'var(--app-text-muted)' }}>Загружаем материалы...</p>
       ) : materials.length === 0 ? (
         <div
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e6e8ec',
+            backgroundColor: 'var(--app-surface)',
+            border: '1px solid var(--app-border)',
             borderRadius: 16,
             padding: 28,
-            color: '#555555',
+            color: 'var(--app-text-muted)',
           }}
         >
           Эксперты пока не делились с вами материалами.
@@ -76,8 +76,8 @@ export function StudentMaterialsPage() {
             <article
               key={mat.id}
               style={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #e6e8ec',
+                backgroundColor: 'var(--app-surface)',
+                border: '1px solid var(--app-border)',
                 borderRadius: 14,
                 padding: 18,
                 display: 'flex',
@@ -91,7 +91,7 @@ export function StudentMaterialsPage() {
                 <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
                   {mat.title}
                 </div>
-                <div style={{ fontSize: 13, color: '#6b7280' }}>
+                <div style={{ fontSize: 13, color: 'var(--app-text-muted)' }}>
                   Добавлено: {formatDateTimeInTz(mat.created_at, timezone)}
                 </div>
               </div>
@@ -103,8 +103,8 @@ export function StudentMaterialsPage() {
                   style={{
                     padding: '9px 16px',
                     borderRadius: 10,
-                    backgroundColor: '#fff1f0',
-                    color: '#fd4b4b',
+                    backgroundColor: 'var(--app-accent-soft)',
+                    color: 'var(--color-accent-primary)',
                     fontWeight: 600,
                     fontSize: 13,
                     textDecoration: 'none',

@@ -260,7 +260,9 @@ export function ExpertLessonsPage() {
                         minWidth: 200,
                         padding: '8px 12px',
                         borderRadius: 8,
-                        border: '1px solid #d8dce3',
+                        border: '1px solid var(--app-border-strong)',
+                        backgroundColor: 'var(--app-surface)',
+                        color: 'var(--app-text)',
                       }}
                     />
                     <button

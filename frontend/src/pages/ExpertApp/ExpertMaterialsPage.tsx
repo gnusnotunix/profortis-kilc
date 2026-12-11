@@ -215,7 +215,7 @@ export function ExpertMaterialsPage() {
                     style={{
                       width: '100%',
                       paddingTop: 10,
-                      borderTop: '1px solid #e4e7ec',
+                      borderTop: '1px solid var(--app-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 10,

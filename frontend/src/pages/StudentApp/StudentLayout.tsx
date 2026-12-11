@@ -4,8 +4,6 @@ import {
   ChevronRight,
   FolderOpen,
   LayoutGrid,
-  Moon,
-  Sun,
   Video,
 } from 'lucide-react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
@@ -16,7 +14,6 @@ import {
   SUBSCRIPTIONS_UPDATED_EVENT,
   useStudentAvatar,
 } from '../../utils/studentAvatar'
-import { toggleTheme, useTheme } from '../../utils/theme'
 import { STUDENT_NAV_ITEMS, STUDENT_SHELL_COPY } from './studentData'
 import './StudentLayout.scss'
 
@@ -36,7 +33,6 @@ function NavIcon({ itemKey }: { itemKey: string }) {
 export function StudentLayout() {
   const { user, isLoading, logout } = useAuth()
   const navigate = useNavigate()
-  const theme = useTheme()
   const avatarUrl = useStudentAvatar(user?.id)
   const [activePlanName, setActivePlanName] = useState<string | null>(null)
 
@@ -89,19 +85,9 @@ export function StudentLayout() {
             <NavLink to="/welcome" className="student-shell__brand">
               {STUDENT_SHELL_COPY.brand}
             </NavLink>
-            <div className="student-shell__brand-actions">
-              <span className="student-shell__role-badge">
-                {STUDENT_SHELL_COPY.roleBadge}
-              </span>
-              <button
-                type="button"
-                className="student-shell__theme-btn"
-                aria-label="Переключить тему"
-                onClick={toggleTheme}
-              >
-                {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-              </button>
-            </div>
+            <span className="student-shell__role-badge">
+              {STUDENT_SHELL_COPY.roleBadge}
+            </span>
           </div>
 
           <nav className="student-shell__nav" aria-label="Навигация студента">
@@ -176,14 +162,6 @@ export function StudentLayout() {
           {STUDENT_SHELL_COPY.brand}
         </NavLink>
         <div className="student-shell__mobile-actions">
-          <button
-            type="button"
-            className="student-shell__theme-btn"
-            aria-label="Переключить тему"
-            onClick={toggleTheme}
-          >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
           <NavLink
             to="/student/profile"
             className="student-shell__mobile-profile"

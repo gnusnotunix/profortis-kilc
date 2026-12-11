@@ -1,0 +1,10 @@
+# Пример локальной конфигурации cloudflared (если туннель управляется через config.yml, а не через Dashboard)
+tunnel: CHANGE_ME_TUNNEL_UUID
+credentials-file: /etc/cloudflared/CHANGE_ME_TUNNEL_UUID.json
+
+ingress:
+  - hostname: api.kilcdevs.net
+    service: http://127.0.0.1:8000
+    originRequest:
+      noTLSVerify: false
+  - service: http_status:404

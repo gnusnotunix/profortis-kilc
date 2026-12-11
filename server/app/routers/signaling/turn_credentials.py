@@ -1,115 +1,79 @@
+import json
+import time
+from datetime import UTC, datetime
+
+import aiohttp
+from redis.asyncio import Redis
+
 from ...config import settings
 from ...errors import InternalError
 
+CF_TURN_CACHE_KEY = "turn:cf:ice_servers"
+
+
+def _is_placeholder_server(server: dict) -> bool:
+    raw = json.dumps(server)
+    return "<host>" in raw or "<username>" in raw or "<password>" in raw
+
 
 def turn_servers() -> list[dict]:
-    if not settings.turn_servers:
+    valid = [s for s in settings.turn_servers if not _is_placeholder_server(s)]
+    if not valid:
         raise InternalError("TURN credentials are not available")
-    return settings.turn_servers
+    return valid
 
 
-# import asyncio
-# import json
-# import time
-# from datetime import UTC, datetime
+async def get_turn_servers(
+    redis: Redis, *, require_turn: bool = False
+) -> tuple[list[dict], datetime | None]:
+    key_id = settings.cf_turn_key_id.strip()
+    api_token = settings.cf_turn_api_token.get_secret_value().strip()
 
-# import aiohttp
-# from redis.asyncio import Redis
+    if key_id and api_token:
+        now = int(time.time())
+        cached_raw = await redis.get(CF_TURN_CACHE_KEY)
+        if cached_raw:
+            cached = json.loads(cached_raw)
+            expires_at = int(cached.get("expires_at", 0))
+            if expires_at > now + 300 and cached.get("ice_servers"):
+                return cached["ice_servers"], datetime.fromtimestamp(expires_at, UTC)
 
-# from ...config import settings
-# from ...errors import InternalError
-# from ...worker import celery_app
+        url = f"https://rtc.live.cloudflare.com/v1/turn/keys/{key_id}/credentials/generate-ice-servers"
+        timeout = aiohttp.ClientTimeout(total=10)
+        async with aiohttp.ClientSession(timeout=timeout) as http:
+            async with http.post(
+                url,
+                headers={"Authorization": f"Bearer {api_token}"},
+                json={"ttl": settings.cf_turn_ttl_seconds},
+            ) as res:
+                if res.status not in (200, 201):
+                    body = await res.text()
+                    raise InternalError(f"Cloudflare TURN error ({res.status}): {body}")
+                payload = await res.json()
 
+        raw_servers = payload.get("iceServers")
+        if isinstance(raw_servers, dict):
+            servers = [raw_servers]
+        elif isinstance(raw_servers, list):
+            servers = raw_servers
+        else:
+            servers = []
 
-# # interaction with the official Metered REST API
+        if servers:
+            expires_at = now + settings.cf_turn_ttl_seconds
+            cache_ttl = max(60, min(settings.cf_turn_ttl_seconds - 300, 3600))
+            await redis.set(
+                CF_TURN_CACHE_KEY,
+                json.dumps({"ice_servers": servers, "expires_at": expires_at}),
+                ex=cache_ttl,
+            )
+            return servers, datetime.fromtimestamp(expires_at, UTC)
 
-# CREDENTIAL_ENDPOINT = f"{settings.metered_url.rstrip('/')}/api/v1/turn/credential"
-# ICE_SERVERS_ENDPOINT = f"{settings.metered_url.rstrip('/')}/api/v1/turn/credentials"
-# EXPIRY_SECONDS = settings.metered_expiry_hours * 60 * 60
-# PROPAGATION_SECONDS = 120
-# LABEL = "rotating"
-# CURRENT_KEY=settings.current_key
-# PREVIOUS_KEY=settings.previous_key
+    valid_static = [s for s in settings.turn_servers if not _is_placeholder_server(s)]
+    if valid_static:
+        return valid_static, None
 
+    if require_turn:
+        raise InternalError("TURN credentials are not available")
 
-# async def _create_credential(http: aiohttp.ClientSession) -> dict:
-#     async with http.post(
-#         CREDENTIAL_ENDPOINT,
-#         params={"secretKey": settings.metered_secret_key},
-#         json={"expiryInSeconds": EXPIRY_SECONDS, "label": LABEL},
-#     ) as res:
-#         if res.status != 200:
-#             raise RuntimeError(f"metered create credential {res.status}: {await res.text()}")
-#         return await res.json()
-
-
-# async def _fetch_ice_servers(http: aiohttp.ClientSession, api_key: str) -> list[dict]:
-#     async with http.get(ICE_SERVERS_ENDPOINT, params={"apiKey": api_key}) as res:
-#         if res.status != 200:
-#             raise RuntimeError(f"metered ice servers {res.status}: {await res.text()}")
-#         return [server for server in await res.json() if "credential" in server]
-
-
-# async def _delete_credential(http: aiohttp.ClientSession, username: str) -> None:
-#     # delete by username
-#     async with http.delete(
-#         CREDENTIAL_ENDPOINT,
-#         params={"secretKey": settings.metered_secret_key},
-#         json={"username": username},
-#     ) as res:
-#         # 400 not found if expired
-#         if res.status not in (200, 400):
-#             raise RuntimeError(f"metered delete credential {res.status}: {await res.text()}")
-
-
-# async def rotate_turn_credentials(redis: Redis) -> dict:
-#     async with aiohttp.ClientSession() as http:
-#         credential = await _create_credential(http)
-#         ice_servers = await _fetch_ice_servers(http, credential["apiKey"])
-
-#         stale_username = await redis.hget(PREVIOUS_KEY, "username")
-#         has_outgoing = await redis.exists(CURRENT_KEY)
-
-#         async with redis.pipeline(transaction=True) as pipe:
-#             pipe.delete(PREVIOUS_KEY)
-#             if has_outgoing:
-#                 pipe.rename(CURRENT_KEY, PREVIOUS_KEY)
-#             pipe.hset(CURRENT_KEY, mapping={
-#                 "username": credential["username"],
-#                 "apiKey": credential["apiKey"],
-#                 "ice_servers": json.dumps(ice_servers),
-#                 "created_at": int(time.time()),
-#             })
-#             pipe.expire(CURRENT_KEY, EXPIRY_SECONDS)
-#             await pipe.execute()
-
-#         if isinstance(stale_username, str):
-#             await _delete_credential(http, stale_username)
-
-#     return credential
-
-
-# async def turn_servers(redis: Redis) -> tuple[list[dict], datetime]:
-#     current = await redis.hgetall(CURRENT_KEY)
-#     previous = await redis.hgetall(PREVIOUS_KEY)
-#     fresh = bool(current) and int(current["created_at"]) > time.time() - PROPAGATION_SECONDS
-#     for credential in (previous, current) if fresh else (current, previous):
-#         if "ice_servers" in credential:
-#             expires_at = int(credential["created_at"]) + EXPIRY_SECONDS
-#             return json.loads(credential["ice_servers"]), datetime.fromtimestamp(expires_at, UTC)
-#     raise InternalError("TURN credentials are not available")
-
-
-# async def _run(only_if_missing: bool) -> None:
-#     redis = Redis.from_url(str(settings.redis_url), decode_responses=True)
-#     try:
-#         if only_if_missing and await redis.hexists(CURRENT_KEY, "ice_servers"):
-#             return
-#         await rotate_turn_credentials(redis)
-#     finally:
-#         await redis.aclose()
-
-
-# @celery_app.task(name="turn.rotate_credentials")
-# def rotate_turn_credentials_task(only_if_missing: bool = False) -> None:
-#     asyncio.run(_run(only_if_missing))
+    return [], None

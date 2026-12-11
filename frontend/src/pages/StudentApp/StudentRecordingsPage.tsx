@@ -106,7 +106,7 @@ export function StudentRecordingsPage() {
     <section style={{ maxWidth: 920, display: 'grid', gap: 18 }}>
       <div>
         <h1 style={{ fontSize: 28, margin: 0 }}>Записи уроков</h1>
-        <p style={{ margin: '4px 0 0', color: '#555555', fontSize: 14 }}>
+        <p style={{ margin: '4px 0 0', color: 'var(--app-text-muted)', fontSize: 14 }}>
           Видеозаписи ваших консультаций, сохранённые на сервере и в браузере.
         </p>
       </div>
@@ -117,9 +117,9 @@ export function StudentRecordingsPage() {
           style={{
             padding: '10px 14px',
             borderRadius: 10,
-            backgroundColor: '#fef2f2',
-            border: '1px solid #fecaca',
-            color: '#b91c1c',
+            backgroundColor: 'var(--app-danger-bg)',
+            border: '1px solid var(--app-danger-border)',
+            color: 'var(--app-danger-text)',
             fontSize: 13,
           }}
         >
@@ -163,15 +163,15 @@ export function StudentRecordingsPage() {
       )}
 
       {isLoading ? (
-        <p style={{ color: '#555555' }}>Загружаем записи...</p>
+        <p style={{ color: 'var(--app-text-muted)' }}>Загружаем записи...</p>
       ) : serverRecordings.length === 0 && localRecordings.length === 0 ? (
         <div
           style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid #e6e8ec',
+            backgroundColor: 'var(--app-surface)',
+            border: '1px solid var(--app-border)',
             borderRadius: 16,
             padding: 28,
-            color: '#555555',
+            color: 'var(--app-text-muted)',
           }}
         >
           У вас пока нет сохранённых записей уроков. Вы можете включить запись
@@ -183,8 +183,8 @@ export function StudentRecordingsPage() {
             <article
               key={rec.id}
               style={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #e6e8ec',
+                backgroundColor: 'var(--app-surface)',
+                border: '1px solid var(--app-border)',
                 borderRadius: 14,
                 padding: 18,
                 display: 'flex',
@@ -198,7 +198,7 @@ export function StudentRecordingsPage() {
                 <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>
                   Урок с {rec.expertName}
                 </div>
-                <div style={{ fontSize: 13, color: '#6b7280' }}>
+                <div style={{ fontSize: 13, color: 'var(--app-text-muted)' }}>
                   {formatDateTimeInTz(rec.createdAt, timezone)} ·{' '}
                   {rec.durationSec} сек · {formatBytes(rec.sizeBytes)}
                 </div>
@@ -227,9 +227,9 @@ export function StudentRecordingsPage() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: 8,
-                    border: '1px solid #d8dce3',
-                    backgroundColor: '#f7f8fa',
-                    color: '#141518',
+                    border: '1px solid var(--app-border-strong)',
+                    backgroundColor: 'var(--app-surface-subtle)',
+                    color: 'var(--app-text)',
                     fontWeight: 600,
                     fontSize: 13,
                     textDecoration: 'none',
@@ -243,9 +243,9 @@ export function StudentRecordingsPage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid #fecaca',
-                    backgroundColor: '#fef2f2',
-                    color: '#b91c1c',
+                    border: '1px solid var(--app-danger-border)',
+                    backgroundColor: 'var(--app-danger-bg)',
+                    color: 'var(--app-danger-text)',
                     fontWeight: 600,
                     fontSize: 12,
                     cursor: 'pointer',
@@ -261,8 +261,8 @@ export function StudentRecordingsPage() {
             <article
               key={rec.id}
               style={{
-                backgroundColor: '#ffffff',
-                border: '1px solid #e6e8ec',
+                backgroundColor: 'var(--app-surface)',
+                border: '1px solid var(--app-border)',
                 borderRadius: 14,
                 padding: 18,
                 display: 'flex',
@@ -277,7 +277,7 @@ export function StudentRecordingsPage() {
                   Запись урока ·{' '}
                   {STATUS_LABELS[rec.status] ?? rec.status}
                 </div>
-                <div style={{ fontSize: 13, color: '#6b7280' }}>
+                <div style={{ fontSize: 13, color: 'var(--app-text-muted)' }}>
                   {formatDateTimeInTz(rec.created_at, timezone)}
                   {rec.duration_s ? ` · ${rec.duration_s} сек` : ''}
                 </div>
@@ -308,9 +308,9 @@ export function StudentRecordingsPage() {
                   style={{
                     padding: '8px 12px',
                     borderRadius: 8,
-                    border: '1px solid #fecaca',
-                    backgroundColor: '#fef2f2',
-                    color: '#b91c1c',
+                    border: '1px solid var(--app-danger-border)',
+                    backgroundColor: 'var(--app-danger-bg)',
+                    color: 'var(--app-danger-text)',
                     fontWeight: 600,
                     fontSize: 12,
                     cursor: 'pointer',

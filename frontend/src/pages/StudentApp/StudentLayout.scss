@@ -48,30 +48,6 @@
     padding: 0 8px;
   }
 
-  &__brand-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__theme-btn {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    border: 1px solid var(--app-border-strong);
-    background-color: var(--app-surface-subtle);
-    color: var(--app-text-secondary);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-
-    &:hover {
-      background-color: var(--app-surface-hover);
-      color: var(--app-text);
-    }
-  }
-
   &__brand {
     font-size: 22px;
     font-weight: 700;

@@ -41,3 +41,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+deploy/data/
+deploy/env/*.env
+!deploy/env/*.env.example
+deploy/cloudflared/config.yml
+deploy/cloudflared/*.json
