@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Eye, EyeOff } from 'lucide-react'
 import {
   getProfessions,
   normalizeEmail,
@@ -287,7 +288,7 @@ export function ExpertRegisterForm({
                 className="expert-gate__eye-btn"
                 onClick={() => setShowPassword((prev) => !prev)}
               >
-                {showPassword ? 'Скрыть' : 'Показать'}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </label>

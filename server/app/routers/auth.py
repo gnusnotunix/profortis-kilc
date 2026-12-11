@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from redis.asyncio import Redis
 
+from ..config import settings
 from ..deps import CurrentUser, RedisDep, SessionDep, check_status, load_active_user
 from ..errors import ConsentRequired, RateLimited, Unauthorized
 from ..middleware.mailer import generate_email_code, send_verification_code
@@ -155,7 +156,7 @@ async def register_expert(
             education=data.education,
             years_experience=data.years_experience,
             languages=list(data.languages),
-            status=ExpertStatus.pending,
+            status=ExpertStatus.approved if settings.payments_mode == "mock" else ExpertStatus.pending,
         ))
         session.add_all(ExpertProfession(expert_id=user.id, profession_id=i)
             for i in profession_ids)

@@ -53,6 +53,11 @@ const ExpertProfilePage = lazy(() =>
     default: m.ExpertProfilePage,
   })),
 )
+const AdminPage = lazy(() =>
+  import('./pages/AdminApp/AdminPage').then((m) => ({
+    default: m.AdminPage,
+  })),
+)
 const StudentLayout = lazy(() =>
   import('./pages/StudentApp/StudentLayout').then((m) => ({
     default: m.StudentLayout,
@@ -68,14 +73,24 @@ const ExpertDetailPage = lazy(() =>
     default: m.ExpertDetailPage,
   })),
 )
-const StudentLessonsPreview = lazy(() =>
-  import('./pages/StudentApp/StudentSectionStub').then((m) => ({
-    default: m.StudentLessonsPreview,
+const LessonRoomPage = lazy(() =>
+  import('./pages/LessonRoom/LessonRoomPage').then((m) => ({
+    default: m.LessonRoomPage,
   })),
 )
-const StudentSectionStub = lazy(() =>
-  import('./pages/StudentApp/StudentSectionStub').then((m) => ({
-    default: m.StudentSectionStub,
+const StudentLessonsPage = lazy(() =>
+  import('./pages/StudentApp/StudentLessonsPage').then((m) => ({
+    default: m.StudentLessonsPage,
+  })),
+)
+const StudentMaterialsPage = lazy(() =>
+  import('./pages/StudentApp/StudentMaterialsPage').then((m) => ({
+    default: m.StudentMaterialsPage,
+  })),
+)
+const StudentRecordingsPage = lazy(() =>
+  import('./pages/StudentApp/StudentRecordingsPage').then((m) => ({
+    default: m.StudentRecordingsPage,
   })),
 )
 const StudentProfilePage = lazy(() =>
@@ -106,22 +121,19 @@ function App() {
               <Route index element={<Navigate to="catalog" replace />} />
               <Route path="catalog" element={<CatalogPage />} />
               <Route path="experts/:expertId" element={<ExpertDetailPage />} />
-              <Route path="lessons" element={<StudentLessonsPreview />} />
+              <Route path="lessons" element={<StudentLessonsPage />} />
               <Route
                 path="subscriptions"
                 element={<Navigate to="/student/profile" replace />}
               />
               <Route path="tariffs" element={<StudentTariffsPage />} />
-              <Route
-                path="materials"
-                element={<StudentSectionStub section="materials" />}
-              />
-              <Route
-                path="recordings"
-                element={<StudentSectionStub section="recordings" />}
-              />
+              <Route path="materials" element={<StudentMaterialsPage />} />
+              <Route path="recordings" element={<StudentRecordingsPage />} />
               <Route path="profile" element={<StudentProfilePage />} />
             </Route>
+
+            <Route path="/lesson/:lessonId" element={<LessonRoomPage />} />
+            <Route path="/admin" element={<AdminPage />} />
 
             <Route path="/expert" element={<ExpertLayout />}>
               <Route index element={<Navigate to="lessons" replace />} />

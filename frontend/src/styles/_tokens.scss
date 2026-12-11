@@ -88,4 +88,47 @@ $bp-sm: 480px; // Малые экраны смартфонов
   --radius-card-sm: 16px; // Скругление мини-карточек, фото авторов, медиа-блоков, фактов
   --radius-btn: 10px; // Скругление кнопок «Найти себя»
   --radius-pill: 999px; // Круглые бейджи номеров шагов (1, 2, 3)
+
+  // --------------------------------------------------------------------------
+  // ТЕМА КАБИНЕТОВ (/student/* и /expert/*) — LIGHT
+  // --------------------------------------------------------------------------
+  --app-bg: #f7f8fa;
+  --app-surface: #ffffff;
+  --app-surface-subtle: #f7f8fa;
+  --app-surface-hover: #f0f2f5;
+  --app-border: #e6e8ec;
+  --app-border-strong: #d8dce3;
+  --app-text: #141518;
+  --app-text-secondary: #4b5260;
+  --app-text-muted: #5b6270;
+  --app-accent-soft: #fff1f0;
+  --app-accent-wash: #fff5f4;
+  --app-badge-bg: #eceef2;
+  --app-badge-text: #4b5260;
+  --app-success-bg: #ecfdf3;
+  --app-success-text: #166534;
+  --app-danger-bg: #fef2f2;
+  --app-danger-border: #fecaca;
+  --app-danger-text: #b91c1c;
+}
+
+:root[data-theme='dark'] {
+  --app-bg: #0f1115;
+  --app-surface: #171a21;
+  --app-surface-subtle: #1e222b;
+  --app-surface-hover: #252a35;
+  --app-border: #262a34;
+  --app-border-strong: #323744;
+  --app-text: #f3f4f6;
+  --app-text-secondary: #cbd5e1;
+  --app-text-muted: #94a3b8;
+  --app-accent-soft: rgba(253, 75, 75, 0.16);
+  --app-accent-wash: rgba(253, 75, 75, 0.1);
+  --app-badge-bg: #262a34;
+  --app-badge-text: #cbd5e1;
+  --app-success-bg: rgba(22, 163, 74, 0.16);
+  --app-success-text: #4ade80;
+  --app-danger-bg: rgba(239, 68, 68, 0.16);
+  --app-danger-border: rgba(239, 68, 68, 0.35);
+  --app-danger-text: #fca5a5;
 }

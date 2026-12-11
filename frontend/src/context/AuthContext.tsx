@@ -15,7 +15,8 @@ function isProtectedPath(pathname: string): boolean {
     pathname === '/student' ||
     pathname.startsWith('/student/') ||
     pathname === '/expert' ||
-    pathname.startsWith('/expert/')
+    pathname.startsWith('/expert/') ||
+    pathname.startsWith('/lesson/')
   )
 }
 

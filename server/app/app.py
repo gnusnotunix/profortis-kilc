@@ -7,7 +7,7 @@ from redis.asyncio import Redis
 from .config import settings
 from .db import engine
 from .errors import register_exception_handlers
-from .routers import (auth, bookings, catalog, experts, issues, lessons, mock, password,
+from .routers import (admin, auth, bookings, catalog, experts, issues, lessons, mock, password,
     recording_uploads, recordings, students)
 from .routers.signaling import signal
 
@@ -22,6 +22,7 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=[settings.frontend_url],
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 register_exception_handlers(app)
+app.include_router(admin.router, prefix="/api/v1")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(password.router, prefix="/api/v1")
 app.include_router(catalog.router, prefix="/api/v1")

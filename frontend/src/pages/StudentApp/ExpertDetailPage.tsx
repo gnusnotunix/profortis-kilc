@@ -73,6 +73,16 @@ export function ExpertDetailPage() {
     }
   }, [expertId])
 
+  useEffect(() => {
+    if (!expertId || isModalOpen) return
+    const id = window.setInterval(() => {
+      if (!document.hidden) {
+        void loadSlots().catch(() => {})
+      }
+    }, 15_000)
+    return () => window.clearInterval(id)
+  }, [expertId, isModalOpen, loadSlots])
+
   // Группировка слотов по локальной дате студента (слоты уже посчитаны сервером)
   const groupedSlots = slots.reduce<
     { key: string; heading: string; items: ExpertSlot[] }[]

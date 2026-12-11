@@ -57,6 +57,12 @@ function resolvePageTitle(pathname: string, search: string): string {
   if (pathname === '/expert/profile') {
     return 'Профиль эксперта — Profortis'
   }
+  if (matchPath('/lesson/:lessonId', pathname)) {
+    return 'Видеоурок — Profortis'
+  }
+  if (pathname === '/admin') {
+    return 'Панель администратора — Profortis'
+  }
   return 'Profortis'
 }
 

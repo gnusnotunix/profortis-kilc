@@ -1,16 +1,15 @@
 @use '../../styles/tokens' as *;
 
 // ============================================================================
-// ОБОЛОЧКА КАБИНЕТА ЭКСПЕРТА (/expert/*)
-// Тёмный графитовый сайдбар #141518 слева (260px), светлая рабочая область #f6f7f9
+// ОБОЛОЧКА КАБИНЕТА ЭКСПЕРТА (/expert/*) — идентична кабинету студента
 // ============================================================================
 
 .expert-shell {
   min-height: 100dvh;
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr);
-  background-color: #f6f7f9;
-  color: #141518;
+  grid-template-columns: 256px minmax(0, 1fr);
+  background-color: var(--app-bg);
+  color: var(--app-text);
 
   &__loading {
     min-height: 100dvh;
@@ -18,17 +17,16 @@
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: #5b6270;
-    background-color: #f6f7f9;
+    color: var(--app-text-muted);
+    background-color: var(--app-bg);
   }
 
   &__sidebar {
     position: sticky;
     top: 0;
     height: 100dvh;
-    background-color: #141518;
-    color: #ffffff;
-    border-right: 1px solid #26282e;
+    background-color: var(--app-surface);
+    border-right: 1px solid var(--app-border);
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -46,27 +44,48 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
     padding: 0 8px;
   }
 
+  &__brand-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__theme-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--app-border-strong);
+    background-color: var(--app-surface-subtle);
+    color: var(--app-text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--app-surface-hover);
+      color: var(--app-text);
+    }
+  }
+
   &__brand {
-    font-size: 21px;
+    font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.04em;
     text-decoration: none;
-    color: #ffffff;
+    color: var(--app-text);
   }
 
-  &__badge {
+  &__role-badge {
     padding: 4px 8px;
     border-radius: 6px;
-    border: 1px solid #30343d;
-    background-color: #1d1f24;
-    font-size: 10px;
+    background-color: var(--app-accent-soft);
+    color: var(--color-accent-primary);
+    font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #d4d8e0;
   }
 
   &__nav {
@@ -83,7 +102,7 @@
     padding: 0 12px;
     border-radius: 10px;
     text-decoration: none;
-    color: #a1a7b3;
+    color: var(--app-text-secondary);
     font-size: 14px;
     font-weight: 500;
     transition:
@@ -91,13 +110,13 @@
       color 0.15s ease;
 
     &:hover {
-      background-color: #1d2026;
-      color: #ffffff;
+      background-color: var(--app-surface-hover);
+      color: var(--app-text);
     }
 
     &.is-active {
-      background-color: rgba(253, 75, 75, 0.14);
-      color: #ff7676;
+      background-color: var(--app-accent-soft);
+      color: var(--color-accent-primary);
       font-weight: 600;
     }
   }
@@ -114,22 +133,22 @@
     gap: 10px;
     padding: 12px;
     border-radius: 12px;
-    background-color: #1b1d22;
-    border: 1px solid #2b2e36;
+    background-color: var(--app-surface-subtle);
+    border: 1px solid var(--app-border);
     text-decoration: none;
-    color: #ffffff;
+    color: var(--app-text);
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease;
 
     &:hover {
-      background-color: #22252c;
-      border-color: #3a3f4a;
+      background-color: var(--app-surface-hover);
+      border-color: var(--app-border-strong);
     }
 
     &.is-active {
+      background-color: var(--app-accent-wash);
       border-color: var(--color-accent-primary);
-      background-color: #241b1d;
     }
   }
 
@@ -139,8 +158,8 @@
     border-radius: 50%;
     flex-shrink: 0;
     overflow: hidden;
-    background-color: rgba(253, 75, 75, 0.18);
-    color: #ff7676;
+    background-color: var(--app-accent-soft);
+    color: var(--color-accent-primary);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -159,7 +178,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
   }
 
   &__profile-top {
@@ -167,10 +186,11 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    color: var(--app-text);
 
     svg {
       flex-shrink: 0;
-      color: #7c8391;
+      color: var(--app-text-muted);
     }
   }
 
@@ -184,33 +204,32 @@
 
   &__user-tz {
     font-size: 11px;
-    color: #8f96a3;
+    color: var(--app-text-muted);
   }
 
   &__role-pill {
     align-self: flex-start;
-    margin-top: 3px;
-    padding: 2px 8px;
+    margin-top: 2px;
+    padding: 3px 8px;
     border-radius: 999px;
-    background-color: #262932;
-    color: #d4d8e0;
-    font-size: 10px;
+    background-color: var(--app-badge-bg);
+    color: var(--app-badge-text);
+    font-size: 11px;
     font-weight: 600;
   }
 
   &__logout {
     height: 36px;
-    border: 1px solid #2e323b;
+    border: 1px solid var(--app-border-strong);
     border-radius: 8px;
-    background-color: #191b20;
-    color: #d4d8e0;
+    background-color: var(--app-surface);
+    color: var(--app-text);
     font-size: 13px;
     font-weight: 500;
     cursor: pointer;
 
     &:hover {
-      background-color: #23262e;
-      color: #ffffff;
+      background-color: var(--app-surface-hover);
     }
   }
 
@@ -239,9 +258,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 16px;
-      background-color: #141518;
-      color: #ffffff;
-      border-bottom: 1px solid #26282e;
+      background-color: var(--app-surface);
+      border-bottom: 1px solid var(--app-border);
       position: sticky;
       top: 0;
       z-index: 30;
@@ -258,7 +276,7 @@
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      color: #ffffff;
+      color: var(--app-text);
     }
 
     &__mobile-avatar {
@@ -266,8 +284,8 @@
       height: 28px;
       border-radius: 50%;
       overflow: hidden;
-      background-color: rgba(253, 75, 75, 0.2);
-      color: #ff7676;
+      background-color: var(--app-accent-soft);
+      color: var(--color-accent-primary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -288,10 +306,10 @@
 
     &__mobile-logout {
       padding: 6px 10px;
-      border: 1px solid #30343d;
+      border: 1px solid var(--app-border-strong);
       border-radius: 8px;
-      background-color: #1d1f24;
-      color: #d4d8e0;
+      background-color: var(--app-surface);
+      color: var(--app-text);
       font-size: 12px;
       font-weight: 500;
     }
@@ -309,8 +327,8 @@
       bottom: 0;
       z-index: 40;
       min-height: 62px;
-      background-color: #141518;
-      border-top: 1px solid #26282e;
+      background-color: var(--app-surface);
+      border-top: 1px solid var(--app-border);
     }
 
     &__bottom-link {
@@ -321,12 +339,12 @@
       gap: 3px;
       min-height: 44px;
       text-decoration: none;
-      color: #8f96a3;
+      color: var(--app-text-muted);
       font-size: 10px;
       font-weight: 500;
 
       &.is-active {
-        color: #ff7676;
+        color: var(--color-accent-primary);
         font-weight: 600;
       }
     }
