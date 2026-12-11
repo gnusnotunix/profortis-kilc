@@ -6,8 +6,8 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .errors import OutsideBookingWindow, SlotUnavailable
-from .models import AvailabilityException, AvailabilityRule, ExceptionKind, Lesson, User
+from ..errors import OutsideBookingWindow, SlotUnavailable
+from ..models import AvailabilityException, AvailabilityRule, ExceptionKind, Lesson, User
 from .rules import BUSY_STATUSES, MIN_LEAD
 
 

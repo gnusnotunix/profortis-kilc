@@ -9,10 +9,10 @@ from pathlib import Path
 
 from sqlalchemy import and_, or_, select, update
 
-from .db import AsyncSessionLocal, engine
-from .models import Lesson, Recording, RecordingStatus
-from .rules import JOIN_WINDOW
-from .storage import BUCKET, CONTENT_TYPE, recording_key, s3, slice_prefix
+from ..db import AsyncSessionLocal, engine
+from ..models import Lesson, Recording, RecordingStatus
+from ..middleware.rules import JOIN_WINDOW
+from ..middleware.storage import BUCKET, CONTENT_TYPE, recording_key, s3, slice_prefix
 from .worker import celery_app
 
 logger = logging.getLogger(__name__)

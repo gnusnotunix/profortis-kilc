@@ -9,7 +9,7 @@ class Settings(BaseSettings):
     redis_url: RedisDsn
     postgres_url: PostgresDsn
     jwt_secret: SecretStr = Field(min_length=32)
-    frontend_url: str = "http://localhost:3000"
+    frontend_url: str = "http://localhost:5173"
     payments_mode: Literal["mock", "live"] = "mock"
     smtp_host: str = "localhost"
     smtp_port: int = 587

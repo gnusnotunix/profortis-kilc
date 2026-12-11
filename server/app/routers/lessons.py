@@ -9,9 +9,9 @@ from ..config import settings
 from ..deps import CurrentUser, RedisDep, SessionDep
 from ..errors import OutsideJoinWindow
 from ..models import Role, StudentProfile, VideoMode
-from ..rules import TICKET_TTL
+from ..middleware.rules import TICKET_TTL
 from ..schemas import PlatformJoinOut, ZoomJoinOut, age
-from ..services import can_join, get_participant_lesson
+from ..middleware.services import can_join, get_participant_lesson
 from .signaling.signal import ticket_key
 from .signaling.turn_credentials import turn_servers
 

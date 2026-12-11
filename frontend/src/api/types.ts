@@ -99,14 +99,13 @@ export interface RegisterStudentRequest {
   password: string
   date_of_birth: string
   education_stage: EducationStage
-  grade_or_year: number
+  grade_or_year: string
   timezone: string
   locale: Locale
   consents: RegisterConsentInput[]
   guardian?: GuardianInput
 }
 
-// provisional: в server/app/routers/auth.py публичной регистрации экспертов нет
 export interface RegisterExpertRequest {
   full_name: string
   display_name: string
@@ -172,8 +171,9 @@ export interface ForgotPasswordRequest {
 }
 
 export interface ResetPasswordRequest {
-  token: string
-  password: string
+  identifier: string
+  code: string
+  new_password: string
 }
 
 export interface ProfessionItem {
@@ -424,7 +424,7 @@ export interface ExpertStudentItem {
   id: string
   display_name: string
   education_stage: EducationStage
-  grade_or_year: number
+  grade_or_year: string
 }
 
 export interface ExpertStudentDetailItem extends ExpertStudentItem {

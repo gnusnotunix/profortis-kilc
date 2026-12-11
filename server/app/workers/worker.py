@@ -1,7 +1,7 @@
 from celery import Celery
 # from celery.signals import worker_ready
 
-from .config import settings
+from ..config import settings
 
 celery_app = Celery(
     "profortis",

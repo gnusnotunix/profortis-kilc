@@ -313,12 +313,12 @@ export async function mockResetPassword(
   payload: ResetPasswordRequest,
 ): Promise<void> {
   await delay()
-  if (payload.token.trim() !== '123456') {
+  if (payload.code.trim() !== '123456') {
     throw new ApiError(
       400,
       'validation_error',
-      'Неверный токен восстановления (в мок-режиме используйте 123456)',
-      { fields: [{ field: 'token', message: 'Неверный токен' }] },
+      'Неверный код восстановления (в мок-режиме используйте 123456)',
+      { fields: [{ field: 'code', message: 'Неверный код' }] },
     )
   }
 }

@@ -8,12 +8,12 @@ from redis.asyncio import Redis
 from sqlalchemy import Select, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from .errors import DuplicateRequest, InvalidRequest, NotFound
-from .models import (EducationStage, ExpertProfession, ExpertProfile, ExpertStatus, Lesson,
+from ..errors import DuplicateRequest, InvalidRequest, NotFound
+from ..models import (EducationStage, ExpertProfession, ExpertProfile, ExpertStatus, Lesson,
     LessonSettlement, LessonStatus, Material, Payment, Plan, Profession, Review, ReviewStatus,
     StudentProfile, Subscription, SubscriptionStatus, User, UserStatus)
 from .rules import BUSY_STATUSES, CURRENCY, FREE_CANCEL, IDEMPOTENCY_TTL, JOIN_WINDOW
-from .schemas import (CancelPolicy, ExpertRef, LessonOut, LessonQuery, MaterialOut, Money,
+from ..schemas import (CancelPolicy, ExpertRef, LessonOut, LessonQuery, MaterialOut, Money,
     PageQuery, PaymentOut, PlanRef, ProfessionRef, ReviewOut, StudentRef, SubscriptionOut)
 
 
@@ -266,6 +266,8 @@ def material_out(material: Material) -> MaterialOut:
 
 
 def student_label(profile: StudentProfile) -> str:
+    if not profile.grade_or_year.isdigit():
+        return f"Студент, {profile.grade_or_year}"
     unit = "класс" if profile.education_stage == EducationStage.school else "курс"
     return f"Студент, {profile.grade_or_year} {unit}"
 
@@ -278,7 +280,7 @@ async def list_reviews(
     profiles = {p.user_id: p for p in await session.scalars(
         select(StudentProfile).where(StudentProfile.user_id.in_([r.student_id for r in reviews])))}
     items = [
-        ReviewOut(rating=r.rating, text=r.text, created_at=r.created_at,
+        ReviewOut(id=r.id, rating=r.rating, text=r.text, created_at=r.created_at,
             student_label=student_label(profiles[r.student_id]))
         for r in reviews
     ]

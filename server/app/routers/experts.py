@@ -9,12 +9,12 @@ from ..errors import NotFound
 from ..models import (AvailabilityException, AvailabilityRule, ExpertProfession, ExpertProfile,
     Lesson, LessonSettlement, Material, MaterialKind, MaterialShare, Profession, StudentProfile,
     Subscription, SubscriptionStatus)
-from ..rules import CURRENCY
+from ..middleware.rules import CURRENCY
 from ..schemas import (AvailabilityExceptionIn, AvailabilityExceptionOut, AvailabilityIn,
     AvailabilityOut, AvailabilityRuleItem, EarningsLessonOut, EarningsOut, ExpertProfileIn,
     ExpertProfileOut, ExpertStudentDetailOut, ExpertStudentOut, LessonOut, LessonQuery,
     MaterialIn, MaterialOut, MaterialSharesIn, Money, Page, PageQuery, ReviewOut)
-from ..services import (invalid_field, lesson_outs, list_lessons, list_reviews, material_out,
+from ..middleware.services import (invalid_field, lesson_outs, list_lessons, list_reviews, material_out,
     paginate, professions_by_expert, subscription_outs)
 
 router = APIRouter(prefix="/expert/me", tags=["expert"])

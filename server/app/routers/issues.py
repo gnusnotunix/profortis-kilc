@@ -6,7 +6,7 @@ from sqlalchemy import select
 from ..deps import CurrentUser, SessionDep
 from ..models import Issue
 from ..schemas import IssueIn, IssueOut, Page, PageQuery
-from ..services import get_participant_lesson, paginate
+from ..middleware.services import get_participant_lesson, paginate
 
 router = APIRouter(prefix="/me/issues", tags=["issues"])
 

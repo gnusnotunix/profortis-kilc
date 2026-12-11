@@ -1,11 +1,5 @@
-import {
-  createContext,
-  use,
-  useCallback,
-  useEffect,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import {
   getMe,
   IS_MOCK_API,
@@ -14,20 +8,32 @@ import {
 } from '../api/auth'
 import { getAccessToken } from '../api/tokenStore'
 import type { MeResponse } from '../api/types'
+import { AuthContext } from './useAuth'
 
-interface AuthContextValue {
-  user: MeResponse | null
-  isLoading: boolean
-  setAuthenticatedUser: (user: MeResponse) => void
-  refreshMe: () => Promise<MeResponse | null>
-  logout: () => Promise<void>
+function isProtectedPath(pathname: string): boolean {
+  return (
+    pathname === '/student' ||
+    pathname.startsWith('/student/') ||
+    pathname === '/expert' ||
+    pathname.startsWith('/expert/')
+  )
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null)
-
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const location = useLocation()
   const [user, setUser] = useState<MeResponse | null>(null)
-  const [isLoading, setIsLoading] = useState<boolean>(!IS_MOCK_API)
+  const [hasCheckedSession, setHasCheckedSession] = useState(false)
+
+  const needsBootstrap =
+    isProtectedPath(location.pathname) &&
+    !IS_MOCK_API &&
+    !user &&
+    !hasCheckedSession
+
+  const setAuthenticatedUser = useCallback((nextUser: MeResponse) => {
+    setUser(nextUser)
+    setHasCheckedSession(true)
+  }, [])
 
   const refreshMe = useCallback(async () => {
     try {
@@ -38,26 +44,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(null)
       return null
     } finally {
-      setIsLoading(false)
+      setHasCheckedSession(true)
     }
   }, [])
 
   useEffect(() => {
+    const handleExpired = () => {
+      setUser(null)
+      setHasCheckedSession(true)
+    }
+    window.addEventListener('profortis:auth-expired', handleExpired)
+    return () => {
+      window.removeEventListener('profortis:auth-expired', handleExpired)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!needsBootstrap) return
     let cancelled = false
 
     async function bootstrapSession() {
-      if (IS_MOCK_API) {
-        if (!cancelled) setIsLoading(false)
-        return
-      }
       try {
         if (!getAccessToken()) {
           const ok = await refreshSession()
           if (!ok) {
-            if (!cancelled) {
-              setUser(null)
-              setIsLoading(false)
-            }
+            if (!cancelled) setUser(null)
             return
           }
         }
@@ -66,33 +77,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         if (!cancelled) setUser(null)
       } finally {
-        if (!cancelled) setIsLoading(false)
+        if (!cancelled) setHasCheckedSession(true)
       }
     }
 
     void bootstrapSession()
-
-    const handleExpired = () => {
-      setUser(null)
-    }
-    window.addEventListener('profortis:auth-expired', handleExpired)
     return () => {
       cancelled = true
-      window.removeEventListener('profortis:auth-expired', handleExpired)
     }
-  }, [])
+  }, [needsBootstrap])
 
   const logout = useCallback(async () => {
     await apiLogout()
     setUser(null)
+    setHasCheckedSession(true)
   }, [])
 
   return (
     <AuthContext
       value={{
         user,
-        isLoading,
-        setAuthenticatedUser: setUser,
+        isLoading: needsBootstrap,
+        setAuthenticatedUser,
         refreshMe,
         logout,
       }}
@@ -100,12 +106,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext>
   )
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = use(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider')
-  }
-  return ctx
 }

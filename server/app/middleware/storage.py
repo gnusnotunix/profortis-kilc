@@ -3,7 +3,7 @@ import uuid
 import boto3
 from botocore.config import Config
 
-from .config import settings
+from ..config import settings
 
 ENDPOINT, _, BUCKET = settings.bucket_api.rstrip("/").rpartition("/")
 CONTENT_TYPE = "video/webm"

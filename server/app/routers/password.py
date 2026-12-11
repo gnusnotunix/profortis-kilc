@@ -1,25 +1,28 @@
 import secrets
-import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 
-from ..config import settings
 from ..deps import RedisDep, SessionDep
 from ..errors import RateLimited
-from ..mailer import send_password_reset
+from ..middleware.mailer import send_password_reset
 from ..models import User, UserStatus
 from ..schemas import PasswordForgotIn, PasswordResetIn
 from ..security import REFRESH_TTL, password_changed_key, password_hash
-from ..services import invalid_field
+from ..middleware.services import invalid_field
 
 router = APIRouter(prefix="/auth/password", tags=["auth"])
 
 RESET_TTL = timedelta(minutes=30)
 FORGOT_COOLDOWN = timedelta(seconds=60)
+MAX_RESET_ATTEMPTS = 5
 
+
+async def find_user(session: SessionDep, identifier: str) -> User | None:
+    column = User.email if "@" in identifier else User.phone
+    return await session.scalar(select(User).where(column == identifier))
 
 @router.post("/forgot", status_code=204)
 async def forgot_password(
@@ -28,25 +31,28 @@ async def forgot_password(
     cooldown_key = f"pwreset_cooldown:{data.identifier}"
     if not await redis.set(cooldown_key, "1", ex=FORGOT_COOLDOWN, nx=True):
         raise RateLimited(max(await redis.ttl(cooldown_key), 1))
-    column = User.email if "@" in data.identifier else User.phone
-    user = await session.scalar(select(User).where(column == data.identifier))
+    user = await find_user(session, data.identifier)
     if user is None or user.status != UserStatus.active or not user.email:
         return
-    token = secrets.token_urlsafe(32)
-    previous = await redis.set(f"pwreset_user:{user.id}", token, ex=RESET_TTL, get=True)
-    if previous:
-        await redis.delete(f"pwreset:{previous}")
-    await redis.set(f"pwreset:{token}", str(user.id), ex=RESET_TTL)
-    url = f"{settings.frontend_url.rstrip('/')}/password/reset#token={token}"
-    background.add_task(send_password_reset, user.email, url)
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    await redis.set(f"pwreset:{user.id}", code, ex=RESET_TTL)
+    await redis.delete(f"pwreset_attempts:{user.id}")
+    background.add_task(send_password_reset, user.email, code)
 
 @router.post("/reset", status_code=204)
 async def reset_password(data: PasswordResetIn, session: SessionDep, redis: RedisDep) -> None:
-    user_id = await redis.getdel(f"pwreset:{data.token}")
-    user = await session.get(User, uuid.UUID(user_id)) if user_id else None
+    user = await find_user(session, data.identifier)
     if user is None or user.status != UserStatus.active:
-        raise invalid_field("token", "Invalid or expired token")
-    user.password_hash = await run_in_threadpool(password_hash.hash, data.password)
+        raise invalid_field("code", "Invalid or expired code")
+    code_key, attempts_key = f"pwreset:{user.id}", f"pwreset_attempts:{user.id}"
+    attempts = await redis.incr(attempts_key)
+    if attempts == 1:
+        await redis.expire(attempts_key, RESET_TTL)
+    code = await redis.get(code_key)
+    if attempts > MAX_RESET_ATTEMPTS or code is None or not secrets.compare_digest(code, data.code):
+        raise invalid_field("code", "Invalid or expired code")
+    user.password_hash = await run_in_threadpool(password_hash.hash, data.new_password)
     await redis.set(password_changed_key(user.id), int(datetime.now(UTC).timestamp()),
         ex=REFRESH_TTL)
     await session.commit()
+    await redis.delete(code_key, attempts_key)

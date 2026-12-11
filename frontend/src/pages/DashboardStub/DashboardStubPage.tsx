@@ -1,6 +1,6 @@
 import { Navigate, useNavigate } from 'react-router'
 import type { UserRole } from '../../api/types'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 
 interface DashboardStubPageProps {
   expectedRole: UserRole

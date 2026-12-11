@@ -80,7 +80,10 @@ export async function httpRequest<T>(
       headers: requestHeaders,
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
-  } catch {
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err
+    }
     throw new ApiError(0, 'network_error', 'Не удалось связаться с сервером')
   }
 

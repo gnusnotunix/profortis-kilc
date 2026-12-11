@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { STUDENT_NAV_ITEMS, STUDENT_SHELL_COPY } from './studentData'
 import './StudentLayout.scss'
 

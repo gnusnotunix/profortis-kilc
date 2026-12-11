@@ -3,7 +3,7 @@ import smtplib
 import ssl
 from email.message import EmailMessage
 
-from .config import settings
+from ..config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -12,8 +12,8 @@ def send_verification_code(email: str, code: str) -> None:
     _send(email, "Код подтверждения", f"Ваш код подтверждения: {code}")
 
 
-def send_password_reset(email: str, url: str) -> None:
-    _send(email, "Сброс пароля", f"Чтобы задать новый пароль, перейдите по ссылке:\n{url}")
+def send_password_reset(email: str, code: str) -> None:
+    _send(email, "Сброс пароля", f"Ваш код для сброса пароля: {code}")
 
 
 def _send(email: str, subject: str, body: str) -> None:
