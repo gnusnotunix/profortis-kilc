@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from .models import LessonStatus
+from ..models import LessonStatus
 
 COMMISSION_BPS = 3000
 CURRENCY = "KZT"

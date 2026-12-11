@@ -283,8 +283,15 @@ export function UserGatePage() {
           : undefined,
       })
 
-      setVerifyTargetEmail(email || '')
-      setVerifyTargetPhone(phone || '')
+      if (!email) {
+        setMode('login')
+        setLoginStep(1)
+        setIdentifier(phone || '')
+        setInfoMsg('Аккаунт создан. Теперь войдите в аккаунт.')
+        return
+      }
+      setVerifyTargetEmail(email)
+      setVerifyTargetPhone('')
       setResendTimer(60)
       setScreen('verify')
     } catch (err) {
@@ -345,6 +352,7 @@ export function UserGatePage() {
         setInfoMsg(USER_GATE_COPY.forgot.subtitle)
       } else {
         await resetPassword({
+          identifier: forgotIdentifier.trim(),
           code: resetCode.trim(),
           new_password: newPassword,
         })

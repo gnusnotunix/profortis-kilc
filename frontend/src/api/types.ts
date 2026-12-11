@@ -152,6 +152,7 @@ export interface ForgotPasswordRequest {
 }
 
 export interface ResetPasswordRequest {
+  identifier: string
   code: string
   new_password: string
 }

@@ -17,23 +17,29 @@ def _valid_timezone(value: str) -> str:
         raise ValueError("unknown IANA timezone")
     return value
 
-def _strip_phone(value):
-    if isinstance(value, str):
-        return value.translate(str.maketrans("", "", " -()"))
-    return value
+def _normalize_phone(value):
+    if not isinstance(value, str):
+        return value
+    digits = "".join(ch for ch in value if ch.isdigit())
+    if value.strip().startswith("+"):
+        return "+" + digits
+    if len(digits) == 11 and digits[0] in "78":
+        return "+7" + digits[1:]
+    return digits
 
 def _normalize_identifier(value: str) -> str:
-    return value.lower() if "@" in value else _strip_phone(value)
+    return value.lower() if "@" in value else _normalize_phone(value)
 
 # normalise before saving, for a DRY-er approach
 Email = Annotated[EmailStr, AfterValidator(str.lower)]
-Phone = Annotated[str, BeforeValidator(_strip_phone), StringConstraints(pattern=r"^\+[1-9]\d{6,14}$")]
+Phone = Annotated[str, BeforeValidator(_normalize_phone), StringConstraints(pattern=r"^\+[1-9]\d{6,14}$")]
 Timezone = Annotated[str, AfterValidator(_valid_timezone)]
 Password = Annotated[str, StringConstraints(min_length=8, max_length=128)]
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
     AfterValidator(_normalize_identifier)]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 DisplayName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+GradeOrYear = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=32)]
 Rating = Annotated[int, Field(ge=1, le=5)]
 Limit = Annotated[int, Field(ge=1, le=50)]
 
@@ -88,7 +94,7 @@ class GuardianIn(BaseModel):
     email: Email
 
 class ConsentIn(BaseModel):
-    type: Literal[ConsentType.terms, ConsentType.privacy]
+    type: ConsentType
     granted_by: GrantedBy
     text_version: str = Field(max_length=32)
 
@@ -100,7 +106,7 @@ class StudentRegisterIn(BaseModel):
     password: Password
     date_of_birth: date
     education_stage: EducationStage
-    grade_or_year: int = Field(ge=1, le=12)
+    grade_or_year: GradeOrYear
     timezone: Timezone
     locale: Locale
     consents: list[ConsentIn] = Field(default_factory=list)
@@ -114,6 +120,29 @@ class StudentRegisterIn(BaseModel):
             raise ValueError("invalid date_of_birth")
         if age(self.date_of_birth) < 18 and self.guardian is None:
             raise ValueError("guardian is required under 18")
+        return self
+
+class ExpertRegisterIn(BaseModel):
+    full_name: Name
+    display_name: DisplayName
+    email: Email | None = None
+    phone: Phone | None = None
+    password: Password
+    headline: str = Field(min_length=1, max_length=200)
+    description: str = Field(min_length=1)
+    education: str = Field(min_length=1)
+    years_experience: int = Field(ge=0, le=80)
+    languages: list[Locale] = Field(min_length=1)
+    profession_ids: list[uuid.UUID] = Field(min_length=1)
+    photo_url: str | None = Field(None, max_length=2048, pattern=r"^https://")
+    timezone: Timezone
+    locale: Locale
+    consents: list[ConsentIn] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def check_contacts(self):
+        if self.email is None and self.phone is None:
+            raise ValueError("email or phone is required")
         return self
 
 class VerifyIn(BaseModel):
@@ -131,8 +160,9 @@ class PasswordForgotIn(BaseModel):
     identifier: Identifier
 
 class PasswordResetIn(BaseModel):
-    token: str = Field(max_length=64)
-    password: Password
+    identifier: Identifier
+    code: str = Field(pattern=r"^[0-9]{6}$")
+    new_password: Password
 
 class UserOut(BaseModel):
     id: uuid.UUID
@@ -219,6 +249,7 @@ class SlotOut(BaseModel):
     end_at: datetime
 
 class ReviewOut(BaseModel):
+    id: uuid.UUID
     rating: int
     text: str | None
     created_at: datetime
@@ -238,7 +269,7 @@ class StudentProfileIn(BaseModel):
     full_name: Name
     display_name: DisplayName
     education_stage: EducationStage
-    grade_or_year: int = Field(ge=1, le=12)
+    grade_or_year: GradeOrYear
     timezone: Timezone
     locale: Locale
 
@@ -246,7 +277,7 @@ class StudentProfileOut(BaseModel):
     full_name: str
     display_name: str
     education_stage: EducationStage
-    grade_or_year: int
+    grade_or_year: str
     timezone: str
     locale: Locale
 
@@ -449,13 +480,13 @@ class ExpertStudentOut(BaseModel):
     id: uuid.UUID
     display_name: str
     education_stage: EducationStage
-    grade_or_year: int
+    grade_or_year: str
 
 class ExpertStudentDetailOut(BaseModel):
     id: uuid.UUID
     display_name: str
     education_stage: EducationStage
-    grade_or_year: int
+    grade_or_year: str
     subscription: SubscriptionOut | None
     lessons: list[LessonOut]
 

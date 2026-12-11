@@ -8,9 +8,9 @@ from ..config import settings
 from ..deps import CurrentStudent, CurrentUser, SessionDep
 from ..errors import AlreadySubscribed, DuplicateRequest, NotFound
 from ..models import LessonStatus, Payment, PaymentStatus, Plan, Subscription, SubscriptionStatus, User
-from ..rules import BUSY_STATUSES
+from ..middleware.rules import BUSY_STATUSES
 from ..schemas import LessonOut, MockResolveIn, PaymentOut
-from ..services import (active_subscription, get_participant_lesson, lesson_outs, payment_out,
+from ..middleware.services import (active_subscription, get_participant_lesson, lesson_outs, payment_out,
     settle)
 
 router = APIRouter(tags=["mock"])

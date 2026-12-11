@@ -29,6 +29,15 @@ async function parseError(response: Response): Promise<ApiError> {
   )
 }
 
+let refreshInFlight: Promise<boolean> | null = null
+
+export function refreshSession(): Promise<boolean> {
+  refreshInFlight ??= tryRefreshToken().finally(() => {
+    refreshInFlight = null
+  })
+  return refreshInFlight
+}
+
 async function tryRefreshToken(): Promise<boolean> {
   try {
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
@@ -82,7 +91,7 @@ export async function httpRequest<T>(
       apiError.code === 'token_expired' &&
       !skipAuthRefresh
     ) {
-      const refreshed = await tryRefreshToken()
+      const refreshed = await refreshSession()
       if (refreshed) {
         return httpRequest<T>(path, { ...options, skipAuthRefresh: true })
       }

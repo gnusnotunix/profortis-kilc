@@ -285,7 +285,14 @@ export function ExpertGatePage() {
         ],
       })
 
-      setVerifyEmailAddr(email || '')
+      if (!email) {
+        setMode('login')
+        setLoginStep(1)
+        setIdentifier(phone || '')
+        setInfoMsg('Аккаунт создан. Теперь войдите в аккаунт.')
+        return
+      }
+      setVerifyEmailAddr(email)
       setResendTimer(60)
       setScreen('verify')
     } catch (err) {
@@ -339,6 +346,7 @@ export function ExpertGatePage() {
           return
         }
         await resetPassword({
+          identifier: forgotIdentifier.trim(),
           code: resetCode.trim(),
           new_password: newPassword,
         })

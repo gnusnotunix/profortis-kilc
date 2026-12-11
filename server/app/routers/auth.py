@@ -12,12 +12,12 @@ from redis.asyncio import Redis
 
 from ..deps import CurrentUser, RedisDep, SessionDep, check_status, load_active_user
 from ..errors import ConsentRequired, RateLimited, Unauthorized
-from ..mailer import send_verification_code
-from ..models import (Consent, ConsentType, ExpertProfile, GrantedBy, Role, StudentProfile,
-    User, UserStatus)
-from ..schemas import (LoginIn, MeOut, StudentRegisterIn, TokenOut, UserOut, VerifyIn,
-    VerifyResendIn, age)
-from ..services import invalid_field
+from ..middleware.mailer import send_verification_code
+from ..models import (Consent, ConsentType, ExpertProfession, ExpertProfile, ExpertStatus,
+    GrantedBy, Profession, Role, StudentProfile, User, UserStatus)
+from ..schemas import (ExpertRegisterIn, LoginIn, MeOut, StudentRegisterIn, TokenOut, UserOut,
+    VerifyIn, VerifyResendIn, age)
+from ..middleware.services import invalid_field
 from ..security import (ACCESS_TTL, DUMMY_HASH, REFRESH_COOKIE, REFRESH_TTL, create_token,
     password_changed_key, password_hash, refresh_bearer)
 
@@ -62,6 +62,12 @@ async def send_code(email: str, redis: Redis, background: BackgroundTasks) -> No
     background.add_task(send_verification_code, email, code)
 
 
+async def ensure_contacts_free(session: AsyncSession, email: str | None, phone: str | None) -> None:
+    for field, column, value in (("email", User.email, email), ("phone", User.phone, phone)):
+        if value and await session.scalar(select(User.id).where(column == value)):
+            raise invalid_field(field, "Already registered")
+
+
 @router.post("/auth/register/student", response_model=UserOut, status_code=201)
 async def register_student(
     data: StudentRegisterIn, background: BackgroundTasks, session: SessionDep, redis: RedisDep
@@ -73,10 +79,7 @@ async def register_student(
     if missing:
         raise ConsentRequired(details={"missing": sorted(missing)})
 
-    for field, column in (("email", User.email), ("phone", User.phone)):
-        value = getattr(data, field)
-        if value and await session.scalar(select(User.id).where(column == value)):
-            raise invalid_field(field, "Already registered")
+    await ensure_contacts_free(session, data.email, data.phone)
 
     user = User(
         role=Role.student,
@@ -102,6 +105,59 @@ async def register_student(
             guardian_phone=guardian.phone if guardian else None,
             guardian_email=guardian.email if guardian else None,
         ))
+        now = datetime.now(UTC)
+        session.add_all(Consent(user_id=user.id, type=c.type, granted_by=c.granted_by,
+            text_version=c.text_version, granted_at=now) for c in data.consents)
+        await session.commit()
+    except IntegrityError:
+        raise invalid_field("email" if data.email else "phone", "Already registered")
+
+    if data.email:
+        await send_code(data.email, redis, background)
+    return UserOut(id=user.id, role=user.role, status=user.status,
+        display_name=data.display_name)
+
+@router.post("/auth/register/expert", response_model=UserOut, status_code=201)
+async def register_expert(
+    data: ExpertRegisterIn, background: BackgroundTasks, session: SessionDep, redis: RedisDep
+):
+    missing = {ConsentType.terms, ConsentType.privacy} - {c.type for c in data.consents}
+    if missing:
+        raise ConsentRequired(details={"missing": sorted(missing)})
+
+    await ensure_contacts_free(session, data.email, data.phone)
+    profession_ids = set(data.profession_ids)
+    known = set(await session.scalars(select(Profession.id)
+        .where(Profession.id.in_(profession_ids), Profession.is_active)))
+    if known != profession_ids:
+        raise invalid_field("profession_ids", "Unknown profession")
+
+    user = User(
+        role=Role.expert,
+        email=data.email,
+        phone=data.phone,
+        password_hash=await run_in_threadpool(password_hash.hash, data.password),
+        status=UserStatus.pending if data.email else UserStatus.active,
+        timezone=data.timezone,
+        locale=data.locale,
+    )
+    try:
+        session.add(user)
+        await session.flush()
+        session.add(ExpertProfile(
+            user_id=user.id,
+            full_name=data.full_name,
+            display_name=data.display_name,
+            photo_url=data.photo_url,
+            headline=data.headline,
+            description=data.description,
+            education=data.education,
+            years_experience=data.years_experience,
+            languages=list(data.languages),
+            status=ExpertStatus.pending,
+        ))
+        session.add_all(ExpertProfession(expert_id=user.id, profession_id=i)
+            for i in profession_ids)
         now = datetime.now(UTC)
         session.add_all(Consent(user_id=user.id, type=c.type, granted_by=c.granted_by,
             text_version=c.text_version, granted_at=now) for c in data.consents)

@@ -54,6 +54,7 @@ class GrantedBy(enum.StrEnum):
     guardian = "guardian"
 
 class ExpertStatus(enum.StrEnum):
+    pending = "pending"
     approved = "approved"
     suspended = "suspended"
 
@@ -151,7 +152,7 @@ class StudentProfile(Base):
     display_name: Mapped[str] = mapped_column(String(100))
     date_of_birth: Mapped[date] = mapped_column(Date)
     education_stage: Mapped[EducationStage] = mapped_column(str_enum(EducationStage))
-    grade_or_year: Mapped[int] = mapped_column(SmallInteger)
+    grade_or_year: Mapped[str] = mapped_column(String(32))
     # required under 18, enforced on input
     guardian_name: Mapped[str | None] = mapped_column(String(200))
     guardian_phone: Mapped[str | None] = mapped_column(String(20))

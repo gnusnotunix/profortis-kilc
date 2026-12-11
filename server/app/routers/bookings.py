@@ -6,11 +6,11 @@ from fastapi import APIRouter
 from ..deps import CurrentUser, SessionDep
 from ..errors import Forbidden, OutsideBookingWindow, SubscriptionInactive
 from ..models import Lesson, LessonStatus, Subscription, SubscriptionStatus
-from ..rules import FREE_CANCEL, MAX_RESCHEDULES
+from ..middleware.rules import FREE_CANCEL, MAX_RESCHEDULES
 from ..schemas import LessonCancelIn, LessonCancelOut, LessonOut, LessonRescheduleIn
-from ..services import (get_participant_lesson, lesson_outs, lock_pair, settle,
+from ..middleware.services import (get_participant_lesson, lesson_outs, lock_pair, settle,
     subscription_status)
-from ..slots import check_slot
+from ..middleware.slots import check_slot
 
 router = APIRouter(prefix="/lessons", tags=["lessons"])
 

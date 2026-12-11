@@ -9,12 +9,12 @@ from ..config import settings
 from ..deps import CurrentUser, SessionDep
 from ..errors import NotFound
 from ..models import ExpertProfession, ExpertProfile, LessonKind, Plan, Profession
-from ..rules import LESSON_MINUTES, SLOT_HORIZON
+from ..middleware.rules import LESSON_MINUTES, SLOT_HORIZON
 from ..schemas import (ConfigOut, ExpertCardOut, ExpertOut, ExpertQuery, Money, Page, PageQuery,
     PlanOut, ProfessionOut, ReviewOut, SlotOut, SlotQuery)
-from ..services import (active_subscription, cut_page, decode_cursor, get_visible_expert,
+from ..middleware.services import (active_subscription, cut_page, decode_cursor, get_visible_expert,
     list_reviews, paginate, professions_by_expert, visible_experts)
-from ..slots import free_slots, load_schedules
+from ..middleware.slots import free_slots, load_schedules
 
 router = APIRouter(tags=["catalog"])
 

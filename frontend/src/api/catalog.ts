@@ -48,13 +48,12 @@ export async function getExpertSlots(
   params: { from?: string; to?: string; kind?: 'intro' | 'regular' } = {},
 ): Promise<ExpertSlot[]> {
   if (IS_MOCK_API) return mockGetExpertSlots(id)
-  const query = new URLSearchParams()
-  if (params.from) query.set('from', params.from)
-  if (params.to) query.set('to', params.to)
+  const from = params.from ? new Date(params.from) : new Date()
+  const to = params.to ?? new Date(from.getTime() + 14 * 24 * 3600 * 1000).toISOString()
+  const query = new URLSearchParams({ from: from.toISOString(), to })
   if (params.kind) query.set('kind', params.kind)
-  const qs = query.toString()
   const res = await httpRequest<{ items: ExpertSlot[] }>(
-    `/experts/${id}/slots${qs ? `?${qs}` : ''}`,
+    `/experts/${id}/slots?${query}`,
     { method: 'GET' },
   )
   return res.items

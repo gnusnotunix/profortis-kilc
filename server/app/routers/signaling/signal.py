@@ -13,8 +13,8 @@ from ...config import settings
 from ...db import AsyncSessionLocal
 from ...deps import RedisDep
 from ...models import Lesson, LessonStatus
-from ...rules import JOIN_WINDOW, LESSON_ENDING
-from ...services import can_join
+from ...middleware.rules import JOIN_WINDOW, LESSON_ENDING
+from ...middleware.services import can_join
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

@@ -6,11 +6,11 @@ from fastapi import APIRouter
 from ..deps import CurrentStudent, SessionDep
 from ..errors import Forbidden, NotFound
 from ..models import Lesson, Recording, RecordingStatus, User
-from ..rules import PLAYBACK_URL_TTL, SLICE_URL_TTL
+from ..middleware.rules import PLAYBACK_URL_TTL, SLICE_URL_TTL
 from ..schemas import PlaybackOut, RecordingOut, SliceIn, SliceUrlOut
-from ..services import can_join
-from ..storage import BUCKET, CONTENT_TYPE, recording_key, s3, slice_key
-from ..worker import celery_app
+from ..middleware.services import can_join
+from ..middleware.storage import BUCKET, CONTENT_TYPE, recording_key, s3, slice_key
+from ..workers.worker import celery_app
 
 router = APIRouter(prefix="/recordings", tags=["recordings"])
 

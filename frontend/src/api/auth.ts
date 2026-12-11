@@ -25,7 +25,7 @@ import type {
   VerifyEmailRequest,
 } from './types'
 
-export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API !== 'false'
+export const IS_MOCK_API = import.meta.env.VITE_USE_MOCK_API === 'true'
 
 export function normalizeEmail(email: string): string | undefined {
   const cleaned = email.trim().toLowerCase()

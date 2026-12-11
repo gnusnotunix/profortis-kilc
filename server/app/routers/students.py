@@ -12,14 +12,14 @@ from ..errors import (AlreadyBookedIntro, AlreadySubscribed, DuplicateRequest, F
     InternalError, NoLessonsLeft, NotFound, OutsideBookingWindow, SubscriptionInactive)
 from ..models import (ExpertProfile, Lesson, LessonKind, LessonStatus, Material, MaterialShare,
     Payment, PaymentStatus, Plan, Review, StudentProfile, Subscription, SubscriptionStatus, User)
-from ..rules import COMMISSION_BPS, INTRO_TAKEN_STATUSES, LESSON_MINUTES, PAYMENT_TTL
+from ..middleware.rules import COMMISSION_BPS, INTRO_TAKEN_STATUSES, LESSON_MINUTES, PAYMENT_TTL
 from ..schemas import (CheckoutIn, CheckoutOut, LessonIn, LessonOut, LessonQuery, MaterialOut,
     Page, PageQuery, PaymentOut, ReviewIn, ReviewOut, StudentProfileIn, StudentProfileOut,
     SubscriptionOut)
-from ..services import (active_subscription, idempotent, lesson_counts, lesson_outs,
+from ..middleware.services import (active_subscription, idempotent, lesson_counts, lesson_outs,
     list_lessons, lock_pair, material_out, paginate, payment_out, student_label,
     subscription_outs, subscription_status)
-from ..slots import check_slot
+from ..middleware.slots import check_slot
 
 router = APIRouter(prefix="/student/me", tags=["student"])
 
@@ -217,5 +217,5 @@ async def create_review(data: ReviewIn, user: CurrentStudent, session: SessionDe
         ))
     await session.commit()
     profile = await session.get_one(StudentProfile, user.id)
-    return ReviewOut(rating=review.rating, text=review.text, created_at=review.created_at,
+    return ReviewOut(id=review.id, rating=review.rating, text=review.text, created_at=review.created_at,
         student_label=student_label(profile))

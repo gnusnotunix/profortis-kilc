@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react'
 import { getMe, IS_MOCK_API, logout as apiLogout } from '../api/auth'
+import { refreshSession } from '../api/httpClient'
 import { getAccessToken } from '../api/tokenStore'
 import type { MeResponse } from '../api/types'
 
@@ -38,10 +39,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (!IS_MOCK_API && getAccessToken()) {
+    if (IS_MOCK_API) {
+      setIsLoading(false)
+    } else if (getAccessToken()) {
       void refreshMe()
     } else {
-      setIsLoading(false)
+      void refreshSession().then((ok) =>
+        ok ? refreshMe() : setIsLoading(false),
+      )
     }
 
     const handleExpired = () => {

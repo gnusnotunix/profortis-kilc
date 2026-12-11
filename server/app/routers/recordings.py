@@ -9,9 +9,9 @@ from ..deps import CurrentStudent, SessionDep
 from ..errors import ConsentRequired, Forbidden, LegalHold, NotFound
 from ..models import (Consent, ConsentType, GrantedBy, Issue, IssueStatus, Lesson, Recording,
     RecordingStatus, StudentProfile)
-from ..rules import BUSY_STATUSES, RECORDING_RETENTION, RECORDING_TERMS_VERSION
+from ..middleware.rules import BUSY_STATUSES, RECORDING_RETENTION, RECORDING_TERMS_VERSION
 from ..schemas import Page, PageQuery, RecordingCreatedOut, RecordingIn, RecordingOut, age
-from ..services import get_participant_lesson, paginate
+from ..middleware.services import get_participant_lesson, paginate
 
 router = APIRouter(tags=["recordings"])
 
